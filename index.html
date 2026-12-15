@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Task Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 3D Background Decorations -->
+<div class="decorations">
+    <div class="cloud cloud-one">☁️</div>
+    <div class="cloud cloud-two">☁️</div>
+
+    <div class="star star-one">✦</div>
+    <div class="star star-two">✧</div>
+    <div class="star star-three">⭐</div>
+    <div class="star star-four">✦</div>
+    <div class="star star-five">✨</div>
+</div>
+
+
+    <h1>My Student Task Tracker</h1>
+
+    <p>Organize your day, one task at a time.</p>
+   
+<div class="stats">
+
+    <div class="stat-box">
+        <h2 id="totalTasks">0</h2>
+        <p>Total Tasks</p>
+    </div>
+
+    <div class="stat-box">
+        <h2 id="completedTasks">0</h2>
+        <p>Completed</p>
+    </div>
+
+    <div class="stat-box">
+        <h2 id="pendingTasks">0</h2>
+        <p>Pending</p>
+    </div>
+
+</div>
+
+<!-- Daily Progress Bar -->
+<div class="progress-section">
+    <div class="progress-info">
+        <span>Daily Progress 🚀</span>
+        <span id="progressText">0% Completed</span>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+</div>
+
+
+
+<!-- Daily Progress Bar -->
+
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+</div>
+
+   
+</div>
+
+</div>
+<div class="task-container">
+
+    <!-- Task input -->
+    <input type="text" id="taskInput"
+    placeholder="Enter your task">
+
+    <!-- Category selection -->
+    <select id="taskCategory">
+
+        <option value="College">College</option>
+
+        <option value="Coding">Coding</option>
+
+        <option value="Personal">Personal</option>
+
+    </select>
+     <input type="date" id="taskDate">
+
+    <!-- Add button -->
+    <button type="button" onclick="addTask()">Add Task</button>
+
+</div>
+
+  <div class="filter-container">
+
+    <label>Filter Tasks:</label>
+
+    <select id="taskFilter" onchange="displayTasks()">
+
+        <option value="All">All Tasks</option>
+
+        <option value="College">College</option>
+
+        <option value="Coding">Coding</option>
+
+        <option value="Personal">Personal</option>
+
+    </select>
+
+</div><div class="search-container">
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="🔍 Search your tasks..."
+        oninput="displayTasks()"
+    >
+
+</div>
+     <ul id="taskList"></ul>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

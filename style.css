@@ -1,0 +1,367 @@
+
+/* =================================
+   DREAMY LAVENDER DASHBOARD
+================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #e4cfff, #c9eaff, #f2d9ff);
+    min-height: 100vh;
+    margin: 0;
+    padding: 35px 20px 60px;
+    text-align: center;
+    color: #493b68;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Keep content above decorations */
+.decorations {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.decorations ~ * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Heading */
+h1 {
+    color: #563d91;
+    font-size: 40px;
+    margin: 0 0 10px;
+}
+
+body > p {
+    color: #66577c;
+    font-size: 17px;
+    margin-bottom: 35px;
+}
+
+/* Statistics cards */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 850px;
+    margin: 30px auto 20px;
+}
+
+.stat-box {
+    background: rgba(255, 255, 255, 0.78);
+    padding: 22px 15px;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 22px;
+    box-shadow: 0 10px 25px rgba(100, 70, 150, 0.15);
+    transition: 0.3s ease;
+}
+
+.stat-box:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 28px rgba(100, 70, 150, 0.22);
+}
+
+.stat-box h2 {
+    color: #8056ca;
+    font-size: 32px;
+    margin: 5px;
+}
+
+.stat-box p {
+    color: #66577c;
+    font-size: 15px;
+    margin: 5px;
+}
+
+/* Daily progress */
+.progress-section {
+    max-width: 850px;
+    margin: 20px auto 35px;
+    padding: 20px 25px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(100, 70, 150, 0.12);
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: #563d91;
+    font-weight: 600;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 16px;
+    background: #e8dcf7;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#progressFill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #bd8cff, #7955d9);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+/* Task input area */
+.task-container {
+    max-width: 900px;
+    margin: 30px auto 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+input[type="text"],
+input[type="date"],
+select {
+    padding: 13px;
+    border: 2px solid #e3d8f5;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.95);
+    font-size: 15px;
+    outline: none;
+}
+
+.task-container input[type="text"] {
+    width: 350px;
+    max-width: 100%;
+}
+
+input:focus,
+select:focus {
+    border-color: #9566dc;
+    box-shadow: 0 0 10px rgba(149, 102, 220, 0.18);
+}
+
+/* Buttons */
+button {
+    background: linear-gradient(135deg, #a477ed, #655fc7);
+    color: white;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(130, 90, 200, 0.25);
+    transition: 0.3s ease;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 20px rgba(130, 90, 200, 0.35);
+}
+
+/* Filter */
+.filter-container {
+    margin: 25px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+}
+
+.filter-container label {
+    font-weight: 600;
+}
+
+/* Search */
+.search-container {
+    margin: 25px auto;
+}
+
+.search-container input {
+    width: 400px;
+    max-width: 90%;
+}
+
+/* Task cards */
+#taskList {
+    padding: 0;
+    margin: 25px auto;
+    max-width: 650px;
+}
+
+li {
+    list-style: none;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 16px;
+    margin: 14px auto;
+    width: 100%;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 6px 18px rgba(100, 70, 150, 0.12);
+    transition: 0.3s ease;
+}
+
+li:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(100, 70, 150, 0.2);
+}
+
+li span {
+    flex: 1;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+li input[type="checkbox"] {
+    width: 18px;
+    flex-shrink: 0;
+    accent-color: #8e5de7;
+}
+
+.completed span {
+    text-decoration: line-through;
+    color: #999;
+}
+
+li button {
+    background: #ff6b91;
+    padding: 9px 13px;
+    flex-shrink: 0;
+}
+
+/* Floating clouds */
+.cloud {
+    position: absolute;
+    font-size: 75px;
+    opacity: 0.65;
+    filter: drop-shadow(8px 12px 8px rgba(100, 70, 150, 0.3));
+    animation: cloudFloat 8s ease-in-out infinite;
+}
+
+.cloud-one {
+    top: 12%;
+    left: 3%;
+}
+
+.cloud-two {
+    bottom: 12%;
+    right: 4%;
+    font-size: 95px;
+    animation-delay: -4s;
+}
+
+/* Glowing stars */
+.star {
+    position: absolute;
+    color: #fff4a8;
+    text-shadow: 0 0 8px white, 0 0 18px #c59cff, 0 0 30px #a477ff;
+    animation: starFloat 4s ease-in-out infinite;
+}
+
+.star-one {
+    top: 18%;
+    left: 22%;
+    font-size: 28px;
+}
+
+.star-two {
+    top: 35%;
+    right: 15%;
+    font-size: 34px;
+    animation-delay: -1s;
+}
+
+.star-three {
+    top: 70%;
+    left: 8%;
+    font-size: 22px;
+    animation-delay: -2s;
+}
+
+.star-four {
+    top: 80%;
+    right: 24%;
+    font-size: 30px;
+    animation-delay: -3s;
+}
+
+.star-five {
+    top: 12%;
+    right: 35%;
+    font-size: 25px;
+    animation-delay: -1.5s;
+}
+
+/* Animations */
+@keyframes cloudFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-15px);
+    }
+}
+
+@keyframes starFloat {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+        opacity: 0.7;
+    }
+    50% {
+        transform: translateY(-12px) scale(1.2);
+        opacity: 1;
+    }
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    body {
+        padding: 25px 12px;
+    }
+
+    h1 {
+        font-size: 29px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .stat-box {
+        padding: 16px 8px;
+    }
+
+    .progress-info {
+        font-size: 13px;
+    }
+
+    .task-container {
+        flex-direction: column;
+    }
+
+    .task-container input,
+    .task-container select,
+    .task-container button {
+        width: 90%;
+    }
+
+    .filter-container {
+        flex-wrap: wrap;
+    }
+
+    li {
+        width: 95%;
+    }
+}
