@@ -259,10 +259,14 @@ window.enablePushNotifications = async function() {
             }
         );
 
-        if (!response.ok) {
-            throw new Error("Subscription failed");
-        }
+  const result = await response.json();
 
+console.log("Server response:", response.status, result);
+
+if (!response.ok) {
+    throw new Error(result.error || "Subscription failed");
+}
+        
         alert("Device subscribed successfully! 💜");
 
     } catch (error) {
