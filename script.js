@@ -1,4 +1,13 @@
 
+// Create a unique ID for this browser
+let userId = localStorage.getItem("trackerUserId");
+
+if (!userId) {
+    userId = crypto.randomUUID();
+    localStorage.setItem("trackerUserId", userId);
+}
+
+// Load saved tasks
 let tasks = JSON.parse(localStorage.getItem("myTasks")) || [];
 
 // Save tasks
@@ -18,7 +27,6 @@ function displayTasks() {
 
     tasks.forEach(function(task, index) {
         if (filter !== "All" && task.category !== filter) return;
-
         if (!task.text.toLowerCase().includes(searchText)) return;
 
         let li = document.createElement("li");
@@ -122,7 +130,7 @@ function updateStats() {
         percentage + "%";
 }
 
-// Send push notification through server
+// Send notification to this user's subscribed devices
 async function sendTaskReminder(message) {
     try {
         const response = await fetch(
@@ -133,6 +141,7 @@ async function sendTaskReminder(message) {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
+                    userId: userId,
                     title: "Student Task Tracker 💜",
                     body: message
                 })
@@ -144,6 +153,7 @@ async function sendTaskReminder(message) {
         }
 
         console.log("Task reminder sent successfully!");
+
     } catch (error) {
         console.error("Reminder error:", error);
     }
@@ -231,7 +241,7 @@ window.enablePushNotifications = async function() {
             subscription = await registration.pushManager.subscribe({
                 userVisibleOnly: true,
                 applicationServerKey:
-                    "BMcIYb2z449tlXnLUne9AtLw7o8DVQ7EoYYR8XRM2laPGgHDyx_8jT4X13LvLq-CMGMs-MEeP_MfdAAA8kuOfOE"
+                    "BMcIYb2z449tlXnUne9AtLw7o8DVQ7EoYYR8XRM2laPGgHDyx_8jT4X13LvLq-CMGMs-MEeP_MfdAAA8kuOfOE"
             });
         }
 
@@ -242,7 +252,10 @@ window.enablePushNotifications = async function() {
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify(subscription)
+                body: JSON.stringify({
+                    subscription: subscription,
+                    userId: userId
+                })
             }
         );
 
