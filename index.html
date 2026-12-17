@@ -4,9 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Task Tracker</title>
+    <title>Student Task Tracker 💜</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
 <div class="decorations">
@@ -28,32 +29,45 @@
     </header>
 
     <!-- LOGIN AND SIGNUP -->
+
     <section class="auth-card" id="authSection">
+
         <h2>Welcome to your Study Space ✨</h2>
         <p>Login or create your account</p>
 
-        <input type="email" id="authEmail"
-               placeholder="Enter your email">
+        <input
+            type="email"
+            id="authEmail"
+            placeholder="Enter your email"
+        >
 
-        <input type="password" id="authPassword"
-               placeholder="Enter password (minimum 8 characters)">
+        <input
+            type="password"
+            id="authPassword"
+            placeholder="Password (minimum 8 characters)"
+        >
 
         <div class="auth-buttons">
-            <button type="button" onclick="signUp()">Sign Up</button>
-            <button type="button" onclick="signIn()">Login</button>
+            <button type="button" id="signupBtn">Sign Up</button>
+            <button type="button" id="loginBtn">Login</button>
         </div>
 
         <p id="authMessage" aria-live="polite"></p>
+
     </section>
+
+
+    <!-- TASK DASHBOARD -->
 
     <section id="trackerSection" hidden>
 
         <div class="account-bar">
             <span id="welcomeUser">Welcome!</span>
-            <button type="button" onclick="signOut()">Logout</button>
+            <button type="button" id="logoutBtn">Logout</button>
         </div>
 
         <section class="stats">
+
             <div class="stat-card">
                 <h3 id="totalTasks">0</h3>
                 <p>Total Tasks</p>
@@ -68,21 +82,29 @@
                 <h3 id="pendingTasks">0</h3>
                 <p>Pending</p>
             </div>
+
         </section>
+
 
         <section class="progress-section">
             <h2>Daily Progress 🌷</h2>
             <p id="progressText">0% Completed</p>
+
             <div class="progress-bar">
                 <div id="progressFill"></div>
             </div>
         </section>
 
+
         <section class="task-container">
+
             <h2>Add a New Task ✨</h2>
 
-            <input type="text" id="taskInput"
-                   placeholder="What do you need to do?">
+            <input
+                type="text"
+                id="taskInput"
+                placeholder="What do you need to do?"
+            >
 
             <select id="taskCategory">
                 <option value="Study">Study</option>
@@ -93,26 +115,33 @@
 
             <input type="date" id="taskDate">
 
-            <button type="button" id="addTaskButton"
-                    onclick="addTask()">+ Add Task</button>
+            <button type="button" id="addTaskButton">
+                + Add Task
+            </button>
 
-            <button type="button" id="notificationButton"
-                    onclick="enablePushNotifications()">
+            <button type="button" id="notificationButton">
                 🔔 Enable Notifications
             </button>
+
         </section>
 
+
         <section class="toolbar">
-            <select id="taskFilter" onchange="displayTasks()">
+
+            <select id="taskFilter">
                 <option value="all">All Tasks</option>
                 <option value="completed">Completed</option>
                 <option value="pending">Pending</option>
             </select>
 
-            <input type="text" id="searchInput"
-                   placeholder="Search tasks..."
-                   oninput="displayTasks()">
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search tasks..."
+            >
+
         </section>
+
 
         <ul id="taskList"></ul>
 
@@ -121,6 +150,7 @@
         </footer>
 
     </section>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
