@@ -1,3 +1,4 @@
+alert("My JavaScript file is connected!");
 let tasks = JSON.parse(localStorage.getItem("myTasks")) || [];
 
 function saveTasks() {
