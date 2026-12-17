@@ -1,129 +1,137 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Task Tracker</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-<!-- 3D Background Decorations -->
-<div class="decorations">
-    <div class="cloud cloud-one">☁️</div>
-    <div class="cloud cloud-two">☁️</div>
-
-    <div class="star star-one">✦</div>
-    <div class="star star-two">✧</div>
-    <div class="star star-three">⭐</div>
-    <div class="star star-four">✦</div>
-    <div class="star star-five">✨</div>
-</div>
-
-
-    <h1>My Student Task Tracker</h1>
-
-    <p>Organize your day, one task at a time.</p>
-   
-<div class="stats">
-
-    <div class="stat-box">
-        <h2 id="totalTasks">0</h2>
-        <p>Total Tasks</p>
+    <!-- Background Decorations -->
+    <div class="decorations">
+        <div class="cloud cloud-one">☁️</div>
+        <div class="cloud cloud-two">☁️</div>
+        <div class="star star-one">✦</div>
+        <div class="star star-two">✧</div>
+        <div class="star star-three">⭐</div>
+        <div class="star star-four">✦</div>
+        <div class="star star-five">✨</div>
     </div>
 
-    <div class="stat-box">
-        <h2 id="completedTasks">0</h2>
-        <p>Completed</p>
+    <div class="dashboard">
+
+        <!-- Header -->
+        <header class="topbar">
+            <div class="brand">
+                <div class="app-logo">📚</div>
+                <div>
+                    <h1>My Student Task Tracker</h1>
+                    <p>Organize your day, one task at a time.</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Statistics -->
+        <section class="stats">
+
+            <div class="stat-box">
+                <span class="stat-icon">📝</span>
+                <div>
+                    <h2 id="totalTasks">0</h2>
+                    <p>Total Tasks</p>
+                </div>
+            </div>
+
+            <div class="stat-box">
+                <span class="stat-icon">✅</span>
+                <div>
+                    <h2 id="completedTasks">0</h2>
+                    <p>Completed</p>
+                </div>
+            </div>
+
+            <div class="stat-box">
+                <span class="stat-icon">⏳</span>
+                <div>
+                    <h2 id="pendingTasks">0</h2>
+                    <p>Pending</p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Daily Progress -->
+        <section class="progress-section">
+            <div class="progress-info">
+                <span>Daily Progress 🚀</span>
+                <span id="progressText">0% Completed</span>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </section>
+
+        <!-- Add Task -->
+        <section class="task-container">
+
+            <input
+                type="text"
+                id="taskInput"
+                placeholder="Enter your task"
+            >
+
+            <select id="taskCategory">
+                <option value="College">College</option>
+                <option value="Coding">Coding</option>
+                <option value="Personal">Personal</option>
+            </select>
+
+            <input type="date" id="taskDate">
+
+            <button type="button" id="addTaskButton" onclick="addTask()">
+                + Add Task
+            </button>
+
+            <button type="button" id="notificationButton"
+                onclick="enablePushNotifications()">
+                🔔 Enable Notifications
+            </button>
+
+        </section>
+
+        <!-- Filter and Search -->
+        <section class="toolbar">
+
+            <select id="taskFilter" onchange="displayTasks()">
+                <option value="All">All Tasks</option>
+                <option value="College">College</option>
+                <option value="Coding">Coding</option>
+                <option value="Personal">Personal</option>
+            </select>
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="🔍 Search your tasks..."
+                oninput="displayTasks()"
+            >
+
+        </section>
+
+        <!-- Task List -->
+        <ul id="taskList"></ul>
+
+        <p class="footer-text">
+            Made with 💜 Keep learning, keep growing!
+        </p>
+
     </div>
-
-    <div class="stat-box">
-        <h2 id="pendingTasks">0</h2>
-        <p>Pending</p>
-    </div>
-
-</div>
-
-<!-- Daily Progress Bar -->
-<div class="progress-section">
-    <div class="progress-info">
-        <span>Daily Progress 🚀</span>
-        <span id="progressText">0% Completed</span>
-    </div>
-
-    <div class="progress-bar">
-        <div class="progress-fill" id="progressFill"></div>
-    </div>
-</div>
-
-
-
-<!-- Daily Progress Bar -->
-
-
-    <div class="progress-bar">
-        <div class="progress-fill" id="progressFill"></div>
-    </div>
-</div>
-
-   
-</div>
-
-</div>
-<div class="task-container">
-
-    <!-- Task input -->
-    <input type="text" id="taskInput"
-    placeholder="Enter your task">
-
-    <!-- Category selection -->
-    <select id="taskCategory">
-
-        <option value="College">College</option>
-
-        <option value="Coding">Coding</option>
-
-        <option value="Personal">Personal</option>
-
-    </select>
-     <input type="date" id="taskDate">
-
-    <!-- Add button -->
-<button onclick="enablePushNotifications()">
-    🔔 Enable Notifications
-</button>
-    <button type="button" onclick="addTask()">Add Task</button>
-
-</div>
-
-  <div class="filter-container">
-
-    <label>Filter Tasks:</label>
-
-    <select id="taskFilter" onchange="displayTasks()">
-
-        <option value="All">All Tasks</option>
-
-        <option value="College">College</option>
-
-        <option value="Coding">Coding</option>
-
-        <option value="Personal">Personal</option>
-
-    </select>
-
-</div><div class="search-container">
-
-    <input
-        type="text"
-        id="searchInput"
-        placeholder="🔍 Search your tasks..."
-        oninput="displayTasks()"
-    >
-
-</div>
-     <ul id="taskList"></ul>
 
     <script src="script.js"></script>
 
 </body>
-
 </html>
