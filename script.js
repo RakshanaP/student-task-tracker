@@ -1,4 +1,11 @@
+const SUPABASE_URL = "https://votkchpyidlegdlxjjim.supabase.co";
 
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Z0mntDOM4kuG6SOKGEKFNw_n0T6w-jN";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
 // Create a unique ID for this browser
 let userId = localStorage.getItem("trackerUserId");
 
