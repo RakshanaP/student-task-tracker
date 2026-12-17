@@ -207,18 +207,19 @@ async function enablePushNotifications() {
 
         const subscription = await registration.pushManager.subscribe({
             userVisibleOnly: true,
-            applicationServerKey: BMcIYb2z449tlXnLUne9AtLw7o8DVQ7EoYYR8XRM2laPGgHDyx_8jT4X13LvLq-CMGMs-MEeP_MfdAAA8kuOfOE
+            applicationServerKey: "BMcIYb2z449tlXnLUne9AtLw7o8DVQ7EoYYR8XRM2laPGgHDyx_8jT4X13LvLq-CMGMs-MEeP_MfdAAA8kuOfOE"
         });
 
-        const response = await https://student-task-tracker-server.onrender.com 
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(subscription)
-        });
-
-        if (!response.ok) throw new Error("Subscription failed");
+        const response = await fetch(
+    "https://student-task-tracker-server.onrender.com/subscribe",
+    {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(subscription)
+    }
+);        if (!response.ok) throw new Error("Subscription failed");
 
         alert("Device subscribed successfully! 💜");
 
