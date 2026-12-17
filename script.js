@@ -8,25 +8,18 @@ function saveTasks() {
 
 // Display tasks
 function displayTasks() {
-
     let taskList = document.getElementById("taskList");
     taskList.innerHTML = "";
 
     let filter = document.getElementById("taskFilter").value;
-
     let searchText = document
         .getElementById("searchInput")
         .value.toLowerCase();
 
     tasks.forEach(function(task, index) {
+        if (filter !== "All" && task.category !== filter) return;
 
-        if (filter !== "All" && task.category !== filter) {
-            return;
-        }
-
-        if (!task.text.toLowerCase().includes(searchText)) {
-            return;
-        }
+        if (!task.text.toLowerCase().includes(searchText)) return;
 
         let li = document.createElement("li");
 
@@ -62,29 +55,22 @@ function displayTasks() {
         li.appendChild(checkbox);
         li.appendChild(span);
         li.appendChild(deleteBtn);
-
         taskList.appendChild(li);
     });
 
-
-    // Show message when no tasks are available
     if (taskList.children.length === 0) {
         let message = document.createElement("p");
-
-        message.textContent = "✨ No tasks found! Add a new task to get started.";
-
+        message.textContent =
+            "✨ No tasks found! Add a new task to get started.";
         message.classList.add("empty-message");
-
         taskList.appendChild(message);
     }
 
     updateStats();
-
 }
 
 // Add new task
 function addTask() {
-
     let input = document.getElementById("taskInput");
     let category = document.getElementById("taskCategory");
     let date = document.getElementById("taskDate");
@@ -113,7 +99,6 @@ function addTask() {
 
 // Update statistics and progress
 function updateStats() {
-
     let total = tasks.length;
 
     let completed = tasks.filter(
@@ -123,9 +108,7 @@ function updateStats() {
     let pending = total - completed;
 
     document.getElementById("totalTasks").textContent = total;
-
     document.getElementById("completedTasks").textContent = completed;
-
     document.getElementById("pendingTasks").textContent = pending;
 
     let percentage = total === 0
@@ -138,6 +121,34 @@ function updateStats() {
     document.getElementById("progressFill").style.width =
         percentage + "%";
 }
+
+// Send push notification through server
+async function sendTaskReminder(message) {
+    try {
+        const response = await fetch(
+            "https://student-task-tracker-server.onrender.com/send-notification",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    title: "Student Task Tracker 💜",
+                    body: message
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Notification sending failed");
+        }
+
+        console.log("Task reminder sent successfully!");
+    } catch (error) {
+        console.error("Reminder error:", error);
+    }
+}
+
 // Check due-date reminders
 function checkDueDateReminders() {
     const today = new Date();
@@ -162,14 +173,22 @@ function checkDueDateReminders() {
     });
 
     if (dueTomorrow > 0) {
-        showReminder("🔔 " + dueTomorrow +
-            " task(s) are due tomorrow. You've got this!");
+        const message =
+            dueTomorrow + " task(s) are due tomorrow. You've got this!";
+
+        showReminder("🔔 " + message);
+        sendTaskReminder(message);
+
     } else if (overdue > 0) {
-        showReminder("💜 " + overdue +
-            " task(s) are overdue. Update them whenever you're ready.");
+        const message =
+            overdue + " task(s) are overdue. Update them whenever you're ready.";
+
+        showReminder("💜 " + message);
+        sendTaskReminder(message);
     }
 }
 
+// Show on-page reminder
 function showReminder(message) {
     const notification = document.createElement("div");
 
@@ -185,13 +204,14 @@ function showReminder(message) {
     setTimeout(() => notification.remove(), 7000);
 }
 
-checkDueDateReminders();
 // Register service worker and enable push notifications
 window.enablePushNotifications = async function() {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+    if (!("serviceWorker" in navigator) ||
+        !("PushManager" in window)) {
         alert("Push notifications are not supported in this browser.");
         return;
     }
+
     try {
         const registration = await navigator.serviceWorker.register(
             "/student-task-tracker/service-worker.js"
@@ -204,21 +224,31 @@ window.enablePushNotifications = async function() {
             return;
         }
 
-        const subscription = await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: "BMcIYb2z449tlXnLUne9AtLw7o8DVQ7EoYYR8XRM2laPGgHDyx_8jT4X13LvLq-CMGMs-MEeP_MfdAAA8kuOfOE"
-        });
+        let subscription =
+            await registration.pushManager.getSubscription();
+
+        if (!subscription) {
+            subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey:
+                    "BMcIYb2z449tlXnLUne9AtLw7o8DVQ7EoYYR8XRM2laPGgHDyx_8jT4X13LvLq-CMGMs-MEeP_MfdAAA8kuOfOE"
+            });
+        }
 
         const response = await fetch(
-    "https://student-task-tracker-server.onrender.com/subscribe",
-    {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(subscription)
-    }
-);        if (!response.ok) throw new Error("Subscription failed");
+            "https://student-task-tracker-server.onrender.com/subscribe",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(subscription)
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Subscription failed");
+        }
 
         alert("Device subscribed successfully! 💜");
 
@@ -226,6 +256,8 @@ window.enablePushNotifications = async function() {
         console.error(error);
         alert("Could not enable notifications. Check the Console.");
     }
-}
+};
+
 // Load tasks when website opens
 displayTasks();
+checkDueDateReminders();
