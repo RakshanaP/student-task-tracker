@@ -294,7 +294,7 @@ function showReminder(message) {
         notification.remove();
     }, 7000);
 }
-
+showReminder("✨ Test notification is working!");
 checkDueDateReminders();
 
 // Load saved tasks
