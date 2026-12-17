@@ -17,11 +17,11 @@ function saveTasks() {
 
 // Display tasks
 function displayTasks() {
-    let taskList = document.getElementById("taskList");
+    const taskList = document.getElementById("taskList");
     taskList.innerHTML = "";
 
-    let filter = document.getElementById("taskFilter").value;
-    let searchText = document
+    const filter = document.getElementById("taskFilter").value;
+    const searchText = document
         .getElementById("searchInput")
         .value.toLowerCase();
 
@@ -29,9 +29,9 @@ function displayTasks() {
         if (filter !== "All" && task.category !== filter) return;
         if (!task.text.toLowerCase().includes(searchText)) return;
 
-        let li = document.createElement("li");
+        const li = document.createElement("li");
 
-        let checkbox = document.createElement("input");
+        const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.checked = task.completed;
 
@@ -41,7 +41,7 @@ function displayTasks() {
             displayTasks();
         };
 
-        let span = document.createElement("span");
+        const span = document.createElement("span");
 
         span.textContent = task.text +
             " [" + (task.category || "Uncategorized") + "]" +
@@ -51,7 +51,7 @@ function displayTasks() {
             li.classList.add("completed");
         }
 
-        let deleteBtn = document.createElement("button");
+        const deleteBtn = document.createElement("button");
         deleteBtn.textContent = "Delete";
 
         deleteBtn.onclick = function() {
@@ -63,13 +63,16 @@ function displayTasks() {
         li.appendChild(checkbox);
         li.appendChild(span);
         li.appendChild(deleteBtn);
+
         taskList.appendChild(li);
     });
 
     if (taskList.children.length === 0) {
-        let message = document.createElement("p");
+        const message = document.createElement("p");
+
         message.textContent =
             "✨ No tasks found! Add a new task to get started.";
+
         message.classList.add("empty-message");
         taskList.appendChild(message);
     }
@@ -79,11 +82,11 @@ function displayTasks() {
 
 // Add new task
 function addTask() {
-    let input = document.getElementById("taskInput");
-    let category = document.getElementById("taskCategory");
-    let date = document.getElementById("taskDate");
+    const input = document.getElementById("taskInput");
+    const category = document.getElementById("taskCategory");
+    const date = document.getElementById("taskDate");
 
-    let task = input.value.trim();
+    const task = input.value.trim();
 
     if (task === "") {
         alert("Please enter a task!");
@@ -107,19 +110,19 @@ function addTask() {
 
 // Update statistics and progress
 function updateStats() {
-    let total = tasks.length;
+    const total = tasks.length;
 
-    let completed = tasks.filter(
+    const completed = tasks.filter(
         task => task.completed
     ).length;
 
-    let pending = total - completed;
+    const pending = total - completed;
 
     document.getElementById("totalTasks").textContent = total;
     document.getElementById("completedTasks").textContent = completed;
     document.getElementById("pendingTasks").textContent = pending;
 
-    let percentage = total === 0
+    const percentage = total === 0
         ? 0
         : Math.round((completed / total) * 100);
 
@@ -214,10 +217,12 @@ function showReminder(message) {
     setTimeout(() => notification.remove(), 7000);
 }
 
-// Register service worker and enable push notifications
+// Enable push notifications
 window.enablePushNotifications = async function() {
+
     if (!("serviceWorker" in navigator) ||
         !("PushManager" in window)) {
+
         alert("Push notifications are not supported in this browser.");
         return;
     }
@@ -226,6 +231,8 @@ window.enablePushNotifications = async function() {
         const registration = await navigator.serviceWorker.register(
             "/student-task-tracker/service-worker.js"
         );
+
+        await navigator.serviceWorker.ready;
 
         const permission = await Notification.requestPermission();
 
@@ -245,6 +252,12 @@ window.enablePushNotifications = async function() {
             });
         }
 
+        // Convert subscription into plain JSON
+        const subscriptionData = subscription.toJSON();
+
+        console.log("Subscription data:", subscriptionData);
+
+        // Send subscription to backend
         const response = await fetch(
             "https://student-task-tracker-server.onrender.com/subscribe",
             {
@@ -253,25 +266,28 @@ window.enablePushNotifications = async function() {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    subscription: subscription,
+                    subscription: subscriptionData,
                     userId: userId
                 })
             }
         );
 
-  const result = await response.json();
+        const result = await response.json();
 
-console.log("Server response:", response.status, result);
+        console.log("Server response:", response.status, result);
 
-if (!response.ok) {
-    throw new Error(result.error || "Subscription failed");
-}
-        
+        if (!response.ok) {
+            throw new Error(result.error || "Subscription failed");
+        }
+
         alert("Device subscribed successfully! 💜");
 
     } catch (error) {
-        console.error(error);
-        alert("Could not enable notifications. Check the Console.");
+        console.error("Notification error:", error);
+
+        alert(
+            "Could not enable notifications: " + error.message
+        );
     }
 };
 
