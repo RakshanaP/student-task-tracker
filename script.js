@@ -1,31 +1,36 @@
-alert("My JavaScript file is connected!");
+
 let tasks = JSON.parse(localStorage.getItem("myTasks")) || [];
 
+// Save tasks
 function saveTasks() {
     localStorage.setItem("myTasks", JSON.stringify(tasks));
 }
 
+// Display tasks
 function displayTasks() {
-    const taskList = document.getElementById("taskList");
-    const filter = document.getElementById("taskFilter").value;
-    const searchText = document.getElementById("searchInput").value.toLowerCase();
 
+    let taskList = document.getElementById("taskList");
     taskList.innerHTML = "";
 
+    let filter = document.getElementById("taskFilter").value;
+
+    let searchText = document
+        .getElementById("searchInput")
+        .value.toLowerCase();
+
     tasks.forEach(function(task, index) {
-        if (filter === "Pending" && task.completed) return;
-        if (filter === "Completed" && !task.completed) return;
 
-        if (
-            !["All", "Pending", "Completed"].includes(filter) &&
-            task.category !== filter
-        ) return;
+        if (filter !== "All" && task.category !== filter) {
+            return;
+        }
 
-        if (!task.text.toLowerCase().includes(searchText)) return;
+        if (!task.text.toLowerCase().includes(searchText)) {
+            return;
+        }
 
-        const li = document.createElement("li");
+        let li = document.createElement("li");
 
-        const checkbox = document.createElement("input");
+        let checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.checked = task.completed;
 
@@ -35,73 +40,59 @@ function displayTasks() {
             displayTasks();
         };
 
-        const span = document.createElement("span");
-        span.textContent =
-            task.text + " [" + (task.category || "Uncategorized") + "]" +
+        let span = document.createElement("span");
+
+        span.textContent = task.text +
+            " [" + (task.category || "Uncategorized") + "]" +
             " - Due: " + (task.dueDate || "Not set");
 
-        if (task.completed) li.classList.add("completed");
+        if (task.completed) {
+            li.classList.add("completed");
+        }
 
-        const actions = document.createElement("div");
-        actions.className = "task-actions";
-
-        const editBtn = document.createElement("button");
-        editBtn.textContent = "✏️";
-        editBtn.title = "Edit task";
-
-        editBtn.onclick = function() {
-            const newText = prompt("Edit your task:", task.text);
-
-            if (newText !== null && newText.trim() !== "") {
-                tasks[index].text = newText.trim();
-                saveTasks();
-                displayTasks();
-            }
-        };
-
-        const deleteBtn = document.createElement("button");
-        deleteBtn.textContent = "🗑";
-        deleteBtn.title = "Delete task";
-        deleteBtn.className = "delete-button";
+        let deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
 
         deleteBtn.onclick = function() {
-            if (confirm("Are you sure you want to delete this task?")) {
-                tasks.splice(index, 1);
-                saveTasks();
-                displayTasks();
-            }
+            tasks.splice(index, 1);
+            saveTasks();
+            displayTasks();
         };
-
-        actions.appendChild(editBtn);
-        actions.appendChild(deleteBtn);
 
         li.appendChild(checkbox);
         li.appendChild(span);
-        li.appendChild(actions);
+        li.appendChild(deleteBtn);
 
         taskList.appendChild(li);
     });
 
+
+    // Show message when no tasks are available
     if (taskList.children.length === 0) {
-        const message = document.createElement("li");
-        message.className = "empty-message";
-        message.textContent = "✨ No tasks found. Add a new task!";
+        let message = document.createElement("p");
+
+        message.textContent = "✨ No tasks found! Add a new task to get started.";
+
+        message.classList.add("empty-message");
+
         taskList.appendChild(message);
     }
 
     updateStats();
+
 }
 
+// Add new task
 function addTask() {
-    const input = document.getElementById("taskInput");
-    const category = document.getElementById("taskCategory");
-    const date = document.getElementById("taskDate");
 
-    const task = input.value.trim();
+    let input = document.getElementById("taskInput");
+    let category = document.getElementById("taskCategory");
+    let date = document.getElementById("taskDate");
+
+    let task = input.value.trim();
 
     if (task === "") {
         alert("Please enter a task!");
-        input.focus();
         return;
     }
 
@@ -117,23 +108,27 @@ function addTask() {
     input.value = "";
     date.value = "";
 
-    document.getElementById("taskFilter").value = "All";
-    document.getElementById("searchInput").value = "";
-
     displayTasks();
-    input.focus();
 }
 
+// Update statistics and progress
 function updateStats() {
-    const total = tasks.length;
-    const completed = tasks.filter(task => task.completed).length;
-    const pending = total - completed;
+
+    let total = tasks.length;
+
+    let completed = tasks.filter(
+        task => task.completed
+    ).length;
+
+    let pending = total - completed;
 
     document.getElementById("totalTasks").textContent = total;
+
     document.getElementById("completedTasks").textContent = completed;
+
     document.getElementById("pendingTasks").textContent = pending;
 
-    const percentage = total === 0
+    let percentage = total === 0
         ? 0
         : Math.round((completed / total) * 100);
 
@@ -143,86 +138,7 @@ function updateStats() {
     document.getElementById("progressFill").style.width =
         percentage + "%";
 }
-
-// Three-dot menu
-const menuButton = document.getElementById("menuButton");
-const dropdownMenu = document.getElementById("dropdownMenu");
-
-menuButton.addEventListener("click", function(event) {
-    event.stopPropagation();
-
-    const isOpen = dropdownMenu.classList.toggle("show");
-    menuButton.setAttribute("aria-expanded", isOpen);
-});
-
-document.addEventListener("click", function(event) {
-    if (!event.target.closest(".menu-wrapper")) {
-        dropdownMenu.classList.remove("show");
-        menuButton.setAttribute("aria-expanded", "false");
-    }
-});
-
-document.addEventListener("keydown", function(event) {
-    if (event.key === "Escape") {
-        dropdownMenu.classList.remove("show");
-        menuButton.setAttribute("aria-expanded", "false");
-    }
-});
-
-// Menu options
-dropdownMenu.addEventListener("click", function(event) {
-    const action = event.target.dataset.action;
-    if (!action) return;
-
-    dropdownMenu.classList.remove("show");
-    menuButton.setAttribute("aria-expanded", "false");
-
-    if (action === "add") {
-        document.getElementById("taskInput").focus();
-    }
-
-    if (action === "search") {
-        document.getElementById("searchInput").focus();
-    }
-
-    if (action === "filter") {
-        document.getElementById("taskFilter").focus();
-    }
-
-    if (action === "calendar") {
-        document.getElementById("taskDate").focus();
-    }
-
-    if (action === "progress") {
-        document.getElementById("progressSection").scrollIntoView({
-            behavior: "smooth"
-        });
-    }
-
-    if (action === "settings") {
-        document.body.classList.toggle("compact-mode");
-        alert("Compact layout " +
-            (document.body.classList.contains("compact-mode")
-                ? "enabled!" : "disabled!"));
-    }
-
-    if (action === "about") {
-        alert("Student Task Tracker\n\nOrganize your tasks, track your progress and achieve your goals!");
-    }
-});
-
-// Connect controls
-document.getElementById("addTaskButton").addEventListener("click", addTask);
-
-document.getElementById("taskFilter").addEventListener("change", displayTasks);
-
-document.getElementById("searchInput").addEventListener("input", displayTasks);
-
-document.getElementById("taskInput").addEventListener("keydown", function(event) {
-    if (event.key === "Enter") addTask();
-});
-
-// Gentle due-date notifications
+// Check due-date reminders
 function checkDueDateReminders() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -230,8 +146,8 @@ function checkDueDateReminders() {
     const tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);
 
-    const dueTomorrow = [];
-    const overdue = [];
+    let dueTomorrow = 0;
+    let overdue = 0;
 
     tasks.forEach(task => {
         if (task.completed || !task.dueDate) return;
@@ -239,64 +155,77 @@ function checkDueDateReminders() {
         const dueDate = new Date(task.dueDate + "T00:00:00");
 
         if (dueDate.getTime() === tomorrow.getTime()) {
-            dueTomorrow.push(task);
+            dueTomorrow++;
         } else if (dueDate < today) {
-            overdue.push(task);
+            overdue++;
         }
     });
 
-    const messages = [];
-
-    if (dueTomorrow.length > 0) {
-        messages.push(
-            `🔔 Gentle reminder! ${dueTomorrow.length} task(s) are due tomorrow. You've got this!`
-        );
-    }
-
-    if (overdue.length > 0) {
-        messages.push(
-            `💜 A little reminder: ${overdue.length} task(s) are past their due date. You can update them whenever you're ready.`
-        );
-    }
-
-    if (messages.length > 0) {
-        showReminder(messages.join(" "));
+    if (dueTomorrow > 0) {
+        showReminder("🔔 " + dueTomorrow +
+            " task(s) are due tomorrow. You've got this!");
+    } else if (overdue > 0) {
+        showReminder("💜 " + overdue +
+            " task(s) are overdue. Update them whenever you're ready.");
     }
 }
 
-// Display a gentle notification
 function showReminder(message) {
-    let notification = document.getElementById("taskReminder");
-
-    if (!notification) {
-        notification = document.createElement("div");
-        notification.id = "taskReminder";
-
-        notification.style.cssText = `
-            position: fixed;
-            bottom: 25px;
-            right: 25px;
-            max-width: 350px;
-            padding: 18px;
-            background: #eee5ff;
-            color: #513878;
-            border-radius: 14px;
-            box-shadow: 0 5px 20px #0002;
-            z-index: 9999;
-            font-size: 14px;
-        `;
-
-        document.body.appendChild(notification);
-    }
+    const notification = document.createElement("div");
 
     notification.textContent = message;
 
-    setTimeout(() => {
-        notification.remove();
-    }, 7000);
-}
-alert("JavaScript is working!");
-checkDueDateReminders();
+    notification.style.cssText =
+        "position:fixed;bottom:25px;right:25px;" +
+        "padding:18px;background:#eee5ff;color:#513878;" +
+        "border-radius:14px;z-index:9999;box-shadow:0 5px 20px #0002;";
 
-// Load saved tasks
+    document.body.appendChild(notification);
+
+    setTimeout(() => notification.remove(), 7000);
+}
+
+checkDueDateReminders();
+// Register service worker and enable push notifications
+async function enablePushNotifications() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+        alert("Push notifications are not supported in this browser.");
+        return;
+    }
+
+    try {
+        const registration = await navigator.serviceWorker.register(
+            "/student-task-tracker/service-worker.js"
+        );
+
+        const permission = await Notification.requestPermission();
+
+        if (permission !== "granted") {
+            alert("Please allow notifications in browser settings.");
+            return;
+        }
+
+        const subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: BMcIYb2z449tlXnLUne9AtLw7o8DVQ7EoYYR8XRM2laPGgHDyx_8jT4X13LvLq-CMGMs-MEeP_MfdAAA8kuOfOE
+        });
+
+        const response = await https://student-task-tracker-server.onrender.com 
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(subscription)
+        });
+
+        if (!response.ok) throw new Error("Subscription failed");
+
+        alert("Device subscribed successfully! 💜");
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not enable notifications. Check the Console.");
+    }
+}
+// Load tasks when website opens
 displayTasks();
