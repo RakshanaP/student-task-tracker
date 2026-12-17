@@ -187,11 +187,11 @@ function showReminder(message) {
 
 checkDueDateReminders();
 // Register service worker and enable push notifications
-async function enablePushNotifications() {
+window.enablePushNotifications = async function() {
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
         alert("Push notifications are not supported in this browser.");
         return;
-    }
+    };
 
     try {
         const registration = await navigator.serviceWorker.register(
