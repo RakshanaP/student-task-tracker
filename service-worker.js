@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "student-tracker-v1";
+const CACHE_NAME = "student-tracker-v2";
 
 const FILES_TO_CACHE = [
   "/student-task-tracker/",
@@ -38,11 +38,36 @@ self.addEventListener("fetch", event => {
     )
   );
 });
+
 self.addEventListener("push", event => {
-    // Push notification code goes here
+  let data = {
+    title: "Student Task Tracker 💜",
+    body: "You have a task reminder!"
+  };
+
+  if (event.data) {
+    try {
+      data = event.data.json();
+    } catch (error) {
+      data.body = event.data.text();
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(
+      data.title || "Student Task Tracker 💜",
+      {
+        body: data.body || "You have a task reminder!",
+        tag: "task-reminder"
+      }
+    )
+  );
 });
 
 self.addEventListener("notificationclick", event => {
-    // Notification click code goes here
+  event.notification.close();
+
+  event.waitUntil(
+    clients.openWindow("/student-task-tracker/")
+  );
 });
-  
