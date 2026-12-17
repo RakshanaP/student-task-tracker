@@ -497,4 +497,6 @@ document.addEventListener("DOMContentLoaded", () => {
         checkLogin();
     });
 
-});
+});window.signUp = signUp;
+window.signIn = signIn;
+window.signOut = signOut;
