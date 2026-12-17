@@ -1,116 +1,129 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Task Tracker</title>
-
     <link rel="stylesheet" href="style.css">
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#2563eb">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 
-<header class="topbar">
-    <div class="brand">
-        <div class="app-logo">🎓</div>
-        <div>
-            <h1>Student Task Tracker</h1>
-            <p>Organize your day, one task at a time.</p>
-        </div>
+<!-- 3D Background Decorations -->
+<div class="decorations">
+    <div class="cloud cloud-one">☁️</div>
+    <div class="cloud cloud-two">☁️</div>
+
+    <div class="star star-one">✦</div>
+    <div class="star star-two">✧</div>
+    <div class="star star-three">⭐</div>
+    <div class="star star-four">✦</div>
+    <div class="star star-five">✨</div>
+</div>
+
+
+    <h1>My Student Task Tracker</h1>
+
+    <p>Organize your day, one task at a time.</p>
+   
+<div class="stats">
+
+    <div class="stat-box">
+        <h2 id="totalTasks">0</h2>
+        <p>Total Tasks</p>
     </div>
 
-    <div class="menu-wrapper">
-        <button class="menu-button" id="menuButton"
-                aria-label="Open menu" aria-expanded="false">⋮</button>
-
-        <div class="dropdown-menu" id="dropdownMenu">
-            <button data-action="add">＋ Add New Task</button>
-            <button data-action="search">⌕ Search Tasks</button>
-            <button data-action="filter">▽ Filter Tasks</button>
-            <button data-action="calendar">▦ Calendar</button>
-            <button data-action="progress">▥ Progress</button>
-            <button data-action="settings">⚙ Settings</button>
-            <button data-action="about">ⓘ About</button>
-        </div>
+    <div class="stat-box">
+        <h2 id="completedTasks">0</h2>
+        <p>Completed</p>
     </div>
-</header>
 
-<main class="dashboard">
+    <div class="stat-box">
+        <h2 id="pendingTasks">0</h2>
+        <p>Pending</p>
+    </div>
 
-    <section class="stats">
-        <div class="stat-box">
-            <span class="stat-icon">📋</span>
-            <div><h2 id="totalTasks">0</h2><p>Total Tasks</p></div>
-        </div>
+</div>
 
-        <div class="stat-box">
-            <span class="stat-icon">✅</span>
-            <div><h2 id="completedTasks">0</h2><p>Completed</p></div>
-        </div>
+<!-- Daily Progress Bar -->
+<div class="progress-section">
+    <div class="progress-info">
+        <span>Daily Progress 🚀</span>
+        <span id="progressText">0% Completed</span>
+    </div>
 
-        <div class="stat-box">
-            <span class="stat-icon">⏳</span>
-            <div><h2 id="pendingTasks">0</h2><p>Pending</p></div>
-        </div>
-    </section>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+</div>
 
-    <section class="progress-section" id="progressSection">
-        <div class="progress-info">
-            <strong>Daily Progress 🚀</strong>
-            <span id="progressText">0% Completed</span>
-        </div>
-        <div class="progress-bar">
-            <div class="progress-fill" id="progressFill"></div>
-        </div>
-    </section>
 
-    <section class="task-container" id="taskForm">
-        <input type="text" id="taskInput" placeholder="Enter your task">
 
-        <select id="taskCategory">
-            <option value="College">College</option>
-            <option value="Coding">Coding</option>
-            <option value="Personal">Personal</option>
-        </select>
+<!-- Daily Progress Bar -->
 
-        <input type="date" id="taskDate">
 
-        <button type="button" id="addTaskButton">＋ Add Task</button>
-    </section>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+</div>
 
-    <section class="toolbar" id="filterSection">
-        <select id="taskFilter" aria-label="Filter tasks">
-            <option value="All">All Tasks</option>
-            <option value="Pending">Pending</option>
-            <option value="Completed">Completed</option>
-            <option value="College">College</option>
-            <option value="Coding">Coding</option>
-            <option value="Personal">Personal</option>
-        </select>
+   
+</div>
 
-        <input type="text" id="searchInput"
-               placeholder="⌕ Search your tasks...">
-    </section>
+</div>
+<div class="task-container">
 
-    <ul id="taskList"></ul>
+    <!-- Task input -->
+    <input type="text" id="taskInput"
+    placeholder="Enter your task">
 
-    <p class="footer-text">⭐ Dream • Plan • Achieve ⭐</p>
-</main>
+    <!-- Category selection -->
+    <select id="taskCategory">
 
-<script src="script.js"></script>
+        <option value="College">College</option>
 
-<script>
-if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-        navigator.serviceWorker.register(
-            "/student-task-tracker/service-worker.js"
-        );
-    });
-}
-</script>
+        <option value="Coding">Coding</option>
+
+        <option value="Personal">Personal</option>
+
+    </select>
+     <input type="date" id="taskDate">
+
+    <!-- Add button -->
+<button onclick="enablePushNotifications()">
+    🔔 Enable Notifications
+</button>
+    <button type="button" onclick="addTask()">Add Task</button>
+
+</div>
+
+  <div class="filter-container">
+
+    <label>Filter Tasks:</label>
+
+    <select id="taskFilter" onchange="displayTasks()">
+
+        <option value="All">All Tasks</option>
+
+        <option value="College">College</option>
+
+        <option value="Coding">Coding</option>
+
+        <option value="Personal">Personal</option>
+
+    </select>
+
+</div><div class="search-container">
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="🔍 Search your tasks..."
+        oninput="displayTasks()"
+    >
+
+</div>
+     <ul id="taskList"></ul>
+
+    <script src="script.js"></script>
 
 </body>
+
 </html>
