@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,132 +7,125 @@
     <title>Student Task Tracker</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <!-- Background Decorations -->
-    <div class="decorations">
-        <div class="cloud cloud-one">☁️</div>
-        <div class="cloud cloud-two">☁️</div>
-        <div class="star star-one">✦</div>
-        <div class="star star-two">✧</div>
-        <div class="star star-three">⭐</div>
-        <div class="star star-four">✦</div>
-        <div class="star star-five">✨</div>
-    </div>
+<div class="decorations">
+    <div class="cloud cloud-one">☁️</div>
+    <div class="cloud cloud-two">☁️</div>
+    <div class="star star-one">✦</div>
+    <div class="star star-two">✧</div>
+    <div class="star star-three">✨</div>
+</div>
 
-    <div class="dashboard">
+<main class="dashboard">
 
-        <!-- Header -->
-        <header class="topbar">
-            <div class="brand">
-                <div class="app-logo">📚</div>
-                <div>
-                    <h1>My Student Task Tracker</h1>
-                    <p>Organize your day, one task at a time.</p>
-                </div>
-            </div>
-        </header>
+    <header class="topbar">
+        <div class="brand">
+            <h1>My Study Space 💜</h1>
+            <p>Plan your day, one task at a time!</p>
+        </div>
+        <div class="app-logo">📚</div>
+    </header>
 
-        <!-- Statistics -->
+    <!-- LOGIN AND SIGNUP -->
+    <section class="auth-card" id="authSection">
+        <h2>Welcome to your Study Space ✨</h2>
+        <p>Login or create your account</p>
+
+        <input type="email" id="authEmail"
+               placeholder="Enter your email">
+
+        <input type="password" id="authPassword"
+               placeholder="Enter password (minimum 8 characters)">
+
+        <div class="auth-buttons">
+            <button type="button" onclick="signUp()">Sign Up</button>
+            <button type="button" onclick="signIn()">Login</button>
+        </div>
+
+        <p id="authMessage" aria-live="polite"></p>
+    </section>
+
+    <section id="trackerSection" hidden>
+
+        <div class="account-bar">
+            <span id="welcomeUser">Welcome!</span>
+            <button type="button" onclick="signOut()">Logout</button>
+        </div>
+
         <section class="stats">
-
-            <div class="stat-box">
-                <span class="stat-icon">📝</span>
-                <div>
-                    <h2 id="totalTasks">0</h2>
-                    <p>Total Tasks</p>
-                </div>
+            <div class="stat-card">
+                <h3 id="totalTasks">0</h3>
+                <p>Total Tasks</p>
             </div>
 
-            <div class="stat-box">
-                <span class="stat-icon">✅</span>
-                <div>
-                    <h2 id="completedTasks">0</h2>
-                    <p>Completed</p>
-                </div>
+            <div class="stat-card">
+                <h3 id="completedTasks">0</h3>
+                <p>Completed</p>
             </div>
 
-            <div class="stat-box">
-                <span class="stat-icon">⏳</span>
-                <div>
-                    <h2 id="pendingTasks">0</h2>
-                    <p>Pending</p>
-                </div>
+            <div class="stat-card">
+                <h3 id="pendingTasks">0</h3>
+                <p>Pending</p>
             </div>
-
         </section>
 
-        <!-- Daily Progress -->
         <section class="progress-section">
-            <div class="progress-info">
-                <span>Daily Progress 🚀</span>
-                <span id="progressText">0% Completed</span>
-            </div>
-
+            <h2>Daily Progress 🌷</h2>
+            <p id="progressText">0% Completed</p>
             <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
+                <div id="progressFill"></div>
             </div>
         </section>
 
-        <!-- Add Task -->
         <section class="task-container">
+            <h2>Add a New Task ✨</h2>
 
-            <input
-                type="text"
-                id="taskInput"
-                placeholder="Enter your task"
-            >
+            <input type="text" id="taskInput"
+                   placeholder="What do you need to do?">
 
             <select id="taskCategory">
-                <option value="College">College</option>
-                <option value="Coding">Coding</option>
+                <option value="Study">Study</option>
                 <option value="Personal">Personal</option>
+                <option value="Project">Project</option>
+                <option value="Other">Other</option>
             </select>
 
             <input type="date" id="taskDate">
 
-            <button type="button" id="addTaskButton" onclick="addTask()">
-                + Add Task
+            <button type="button" id="addTaskButton"
+                    onclick="addTask()">+ Add Task</button>
+
+            <button type="button" id="notificationButton"
+                    onclick="enablePushNotifications()">
+                🔔 Enable Notifications
             </button>
-
-           <button type="button" id="notificationButton"
-    onclick="window.enablePushNotifications()">
-    🔔 Enable Notifications
-</button>
-
         </section>
 
-        <!-- Filter and Search -->
         <section class="toolbar">
-
             <select id="taskFilter" onchange="displayTasks()">
-                <option value="All">All Tasks</option>
-                <option value="College">College</option>
-                <option value="Coding">Coding</option>
-                <option value="Personal">Personal</option>
+                <option value="all">All Tasks</option>
+                <option value="completed">Completed</option>
+                <option value="pending">Pending</option>
             </select>
 
-            <input
-                type="text"
-                id="searchInput"
-                placeholder="🔍 Search your tasks..."
-                oninput="displayTasks()"
-            >
-
+            <input type="text" id="searchInput"
+                   placeholder="Search tasks..."
+                   oninput="displayTasks()">
         </section>
 
-        <!-- Task List -->
         <ul id="taskList"></ul>
 
-        <p class="footer-text">
-            Made with 💜 Keep learning, keep growing!
-        </p>
+        <footer>
+            Made with 💜 for a productive day!
+        </footer>
 
-    </div>
+    </section>
+</main>
 
-   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js"></script>
 
 </body>
 </html>
+```
