@@ -1,7 +1,7 @@
 ```javascript
-// ==================================
-// SUPABASE CONNECTION
-// ==================================
+// ======================================
+// 1. SUPABASE CONNECTION
+// ======================================
 
 const SUPABASE_URL = "https://votkchpyidlegdlxjjim.supabase.co";
 
@@ -14,9 +14,9 @@ const supabaseClient = window.supabase.createClient(
 );
 
 
-// ==================================
-// TASK DATA
-// ==================================
+// ======================================
+// 2. TASK DATA
+// ======================================
 
 let tasks = JSON.parse(localStorage.getItem("myTasks")) || [];
 
@@ -28,26 +28,34 @@ if (!userId) {
 }
 
 
-// ==================================
-// SIGN UP
-// ==================================
+// ======================================
+// 3. ELEMENTS
+// ======================================
 
-window.signUp = async function() {
+const authSection = document.getElementById("authSection");
+const trackerSection = document.getElementById("trackerSection");
+const authMessage = document.getElementById("authMessage");
+
+
+// ======================================
+// 4. SIGN UP
+// ======================================
+
+async function signUp() {
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
-    const message = document.getElementById("authMessage");
 
     if (!email || !password) {
-        message.textContent = "Please enter your email and password.";
+        authMessage.textContent = "Please enter email and password.";
         return;
     }
 
     if (password.length < 8) {
-        message.textContent = "Password must contain at least 8 characters.";
+        authMessage.textContent = "Password must be at least 8 characters.";
         return;
     }
 
-    message.textContent = "Creating your account...";
+    authMessage.textContent = "Creating your account...";
 
     try {
         const { data, error } = await supabaseClient.auth.signUp({
@@ -58,35 +66,34 @@ window.signUp = async function() {
         if (error) throw error;
 
         if (data.session) {
-            message.textContent = "Account created successfully! 💜";
+            authMessage.textContent = "Account created successfully!";
             await checkLogin();
         } else {
-            message.textContent =
-                "Account created! Please check your email and confirm your account.";
+            authMessage.textContent =
+                "Account created! Please check your email to confirm your account.";
         }
 
     } catch (error) {
-        message.textContent = error.message;
+        authMessage.textContent = error.message;
         console.error("Signup error:", error);
     }
-};
+}
 
 
-// ==================================
-// SIGN IN
-// ==================================
+// ======================================
+// 5. LOGIN
+// ======================================
 
-window.signIn = async function() {
+async function signIn() {
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
-    const message = document.getElementById("authMessage");
 
     if (!email || !password) {
-        message.textContent = "Please enter your email and password.";
+        authMessage.textContent = "Please enter email and password.";
         return;
     }
 
-    message.textContent = "Logging in...";
+    authMessage.textContent = "Logging in...";
 
     try {
         const { error } = await supabaseClient.auth.signInWithPassword({
@@ -96,21 +103,21 @@ window.signIn = async function() {
 
         if (error) throw error;
 
-        message.textContent = "Login successful! 💜";
+        authMessage.textContent = "Login successful!";
         await checkLogin();
 
     } catch (error) {
-        message.textContent = error.message;
+        authMessage.textContent = error.message;
         console.error("Login error:", error);
     }
-};
+}
 
 
-// ==================================
-// SIGN OUT
-// ==================================
+// ======================================
+// 6. LOGOUT
+// ======================================
 
-window.signOut = async function() {
+async function signOut() {
     const { error } = await supabaseClient.auth.signOut();
 
     if (error) {
@@ -118,14 +125,15 @@ window.signOut = async function() {
         return;
     }
 
-    document.getElementById("authSection").hidden = false;
-    document.getElementById("trackerSection").hidden = true;
-};
+    authSection.hidden = false;
+    trackerSection.hidden = true;
+    authMessage.textContent = "Logged out successfully.";
+}
 
 
-// ==================================
-// CHECK LOGIN
-// ==================================
+// ======================================
+// 7. CHECK LOGIN
+// ======================================
 
 async function checkLogin() {
     const { data, error } = await supabaseClient.auth.getSession();
@@ -135,37 +143,35 @@ async function checkLogin() {
         return;
     }
 
-    const session = data.session;
-
-    if (session) {
-        document.getElementById("authSection").hidden = true;
-        document.getElementById("trackerSection").hidden = false;
+    if (data.session) {
+        authSection.hidden = true;
+        trackerSection.hidden = false;
 
         document.getElementById("welcomeUser").textContent =
-            "Welcome, " + session.user.email + " 💜";
+            "Welcome, " + data.session.user.email + " 💜";
 
         displayTasks();
         checkDueDateReminders();
 
     } else {
-        document.getElementById("authSection").hidden = false;
-        document.getElementById("trackerSection").hidden = true;
+        authSection.hidden = false;
+        trackerSection.hidden = true;
     }
 }
 
 
-// ==================================
-// SAVE TASKS
-// ==================================
+// ======================================
+// 8. SAVE TASKS
+// ======================================
 
 function saveTasks() {
     localStorage.setItem("myTasks", JSON.stringify(tasks));
 }
 
 
-// ==================================
-// DISPLAY TASKS
-// ==================================
+// ======================================
+// 9. DISPLAY TASKS
+// ======================================
 
 function displayTasks() {
     const taskList = document.getElementById("taskList");
@@ -173,5 +179,23 @@ function displayTasks() {
     if (!taskList) return;
 
     const filter = document.getElementById("taskFilter").value;
+
     const searchText =
-        document.get
+        document.getElementById("searchInput").value.toLowerCase();
+
+    taskList.innerHTML = "";
+
+    const filteredTasks = tasks.filter(task => {
+        const matchesSearch =
+            task.title.toLowerCase().includes(searchText);
+
+        const matchesFilter =
+            filter === "all" ||
+            (filter === "completed" && task.completed) ||
+            (filter === "pending" && !task.completed);
+
+        return matchesSearch && matchesFilter;
+    });
+
+    filteredTasks.forEach(task => {
+        const li = document
