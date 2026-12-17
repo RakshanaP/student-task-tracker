@@ -38,3 +38,11 @@ self.addEventListener("fetch", event => {
     )
   );
 });
+self.addEventListener("push", event => {
+    // Push notification code goes here
+});
+
+self.addEventListener("notificationclick", event => {
+    // Notification click code goes here
+});
+  
