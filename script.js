@@ -29,10 +29,10 @@ if (!userId) {
 
 
 // ==================================
-// LOGIN AND SIGNUP
+// SIGN UP
 // ==================================
 
-async function signUp() {
+window.signUp = async function() {
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
     const message = document.getElementById("authMessage");
@@ -51,27 +51,32 @@ async function signUp() {
 
     try {
         const { data, error } = await supabaseClient.auth.signUp({
-            email: email,
-            password: password
+            email,
+            password
         });
 
         if (error) throw error;
 
         if (data.session) {
-            message.textContent = "Account created successfully!";
+            message.textContent = "Account created successfully! 💜";
             await checkLogin();
         } else {
             message.textContent =
-                "Account created! Please check your email and confirm your account before logging in.";
+                "Account created! Please check your email and confirm your account.";
         }
 
     } catch (error) {
         message.textContent = error.message;
+        console.error("Signup error:", error);
     }
-}
+};
 
 
-async function signIn() {
+// ==================================
+// SIGN IN
+// ==================================
+
+window.signIn = async function() {
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
     const message = document.getElementById("authMessage");
@@ -85,22 +90,27 @@ async function signIn() {
 
     try {
         const { error } = await supabaseClient.auth.signInWithPassword({
-            email: email,
-            password: password
+            email,
+            password
         });
 
         if (error) throw error;
 
-        message.textContent = "Login successful!";
+        message.textContent = "Login successful! 💜";
         await checkLogin();
 
     } catch (error) {
         message.textContent = error.message;
+        console.error("Login error:", error);
     }
-}
+};
 
 
-async function signOut() {
+// ==================================
+// SIGN OUT
+// ==================================
+
+window.signOut = async function() {
     const { error } = await supabaseClient.auth.signOut();
 
     if (error) {
@@ -110,10 +120,12 @@ async function signOut() {
 
     document.getElementById("authSection").hidden = false;
     document.getElementById("trackerSection").hidden = true;
-    document.getElementById("authMessage").textContent =
-        "You have logged out successfully.";
-}
+};
 
+
+// ==================================
+// CHECK LOGIN
+// ==================================
 
 async function checkLogin() {
     const { data, error } = await supabaseClient.auth.getSession();
@@ -127,4 +139,39 @@ async function checkLogin() {
 
     if (session) {
         document.getElementById("authSection").hidden = true;
-        document.getElementById("trackerSection").hidden =
+        document.getElementById("trackerSection").hidden = false;
+
+        document.getElementById("welcomeUser").textContent =
+            "Welcome, " + session.user.email + " 💜";
+
+        displayTasks();
+        checkDueDateReminders();
+
+    } else {
+        document.getElementById("authSection").hidden = false;
+        document.getElementById("trackerSection").hidden = true;
+    }
+}
+
+
+// ==================================
+// SAVE TASKS
+// ==================================
+
+function saveTasks() {
+    localStorage.setItem("myTasks", JSON.stringify(tasks));
+}
+
+
+// ==================================
+// DISPLAY TASKS
+// ==================================
+
+function displayTasks() {
+    const taskList = document.getElementById("taskList");
+
+    if (!taskList) return;
+
+    const filter = document.getElementById("taskFilter").value;
+    const searchText =
+        document.get
