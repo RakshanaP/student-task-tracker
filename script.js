@@ -221,5 +221,81 @@ document.getElementById("taskInput").addEventListener("keydown", function(event)
     if (event.key === "Enter") addTask();
 });
 
+// Gentle due-date notifications
+function checkDueDateReminders() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+
+    const dueTomorrow = [];
+    const overdue = [];
+
+    tasks.forEach(task => {
+        if (task.completed || !task.dueDate) return;
+
+        const dueDate = new Date(task.dueDate + "T00:00:00");
+
+        if (dueDate.getTime() === tomorrow.getTime()) {
+            dueTomorrow.push(task);
+        } else if (dueDate < today) {
+            overdue.push(task);
+        }
+    });
+
+    const messages = [];
+
+    if (dueTomorrow.length > 0) {
+        messages.push(
+            `🔔 Gentle reminder! ${dueTomorrow.length} task(s) are due tomorrow. You've got this!`
+        );
+    }
+
+    if (overdue.length > 0) {
+        messages.push(
+            `💜 A little reminder: ${overdue.length} task(s) are past their due date. You can update them whenever you're ready.`
+        );
+    }
+
+    if (messages.length > 0) {
+        showReminder(messages.join(" "));
+    }
+}
+
+// Display a gentle notification
+function showReminder(message) {
+    let notification = document.getElementById("taskReminder");
+
+    if (!notification) {
+        notification = document.createElement("div");
+        notification.id = "taskReminder";
+
+        notification.style.cssText = `
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            max-width: 350px;
+            padding: 18px;
+            background: #eee5ff;
+            color: #513878;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px #0002;
+            z-index: 9999;
+            font-size: 14px;
+        `;
+
+        document.body.appendChild(notification);
+    }
+
+    notification.textContent = message;
+
+    setTimeout(() => {
+        notification.remove();
+    }, 7000);
+}
+
+checkDueDateReminders();
+
 // Load saved tasks
 displayTasks();
