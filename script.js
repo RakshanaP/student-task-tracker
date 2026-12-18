@@ -20,6 +20,12 @@ const supabaseClient = window.supabase.createClient(
 
 let tasks = JSON.parse(localStorage.getItem("myTasks")) || [];
 
+tasks = tasks.map(task => ({
+    ...task,
+    title: String(task.title || ""),
+    completed: Boolean(task.completed)
+}));
+
 let userId = localStorage.getItem("trackerUserId");
 
 if (!userId) {
@@ -179,6 +185,7 @@ function displayTasks() {
     if (!taskList) return;
 
     const filter = document.getElementById("taskFilter").value;
+
     const searchText =
         document.getElementById("searchInput").value.toLowerCase();
 
@@ -186,7 +193,7 @@ function displayTasks() {
 
     const filteredTasks = tasks.filter(task => {
         const matchesSearch =
-            task.title.toLowerCase().includes(searchText);
+            String(task.title || "").toLowerCase().includes(searchText);
 
         const matchesFilter =
             filter === "all" ||
@@ -212,7 +219,10 @@ function displayTasks() {
         const span = document.createElement("span");
 
         span.textContent =
-            task.title +
+            task.title ||
+            "Untitled task";
+
+        span.textContent +=
             (task.category ? " [" + task.category + "]" : "") +
             (task.dueDate ? " | Due: " + task.dueDate : "");
 
@@ -497,6 +507,8 @@ document.addEventListener("DOMContentLoaded", () => {
         checkLogin();
     });
 
-});window.signUp = signUp;
+});
+
+window.signUp = signUp;
 window.signIn = signIn;
 window.signOut = signOut;
