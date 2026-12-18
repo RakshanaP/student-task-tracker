@@ -143,7 +143,7 @@ async function checkLogin() {
         console.error(error);
         return;
     }
-
+userId = data.session.user.id;
     if (data.session) {
         authSection.hidden = true;
         trackerSection.hidden = false;
