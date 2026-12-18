@@ -370,7 +370,7 @@ window.enablePushNotifications = async function() {
         }
 
         const VAPID_PUBLIC_KEY =
-            "BMcIYb2z449tlXnUne9AtLw7o8DVQ7EoYYR8XRM2laPGgHDyx_8jT4X13Lvq-CMGMs-MEeP_MfdAAA8kuOfOE";
+           "BMcIYb2z449tlXnLUne9AtLw7o8DVQ7EoYYR8XRM2laPGgHDyx_8jT4X13LvLq-CMGMs-MEeP_MfdAAA8kuOfOE";
 
         function urlBase64ToUint8Array(base64String) {
             const padding = "=".repeat(
