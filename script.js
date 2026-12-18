@@ -26,12 +26,7 @@ tasks = tasks.map(task => ({
     completed: Boolean(task.completed)
 }));
 
-let userId = localStorage.getItem("trackerUserId");
-
-if (!userId) {
-    userId = crypto.randomUUID();
-    localStorage.setItem("trackerUserId", userId);
-}
+let userId = null;
 
 
 // ======================================
