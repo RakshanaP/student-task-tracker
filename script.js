@@ -1,7 +1,7 @@
 
- // ======================================
- // 1. SUPABASE CONNECTION
- // ======================================
+// ======================================
+// 1. SUPABASE CONNECTION
+// ======================================
 
 const SUPABASE_URL = "https://votkchpyidlegdlxjjim.supabase.co";
 
@@ -17,17 +17,14 @@ const supabaseClient = window.supabase.createClient(
 // 2. TASK DATA
 // ======================================
 
-let tasks = JSON.parse(localStorage.getItem("myTasks")) || [];
-
-tasks = tasks.map(task => ({
-    ...task,
-    id: task.id || crypto.randomUUID(),
-    title: String(task.title || ""),
-    completed: Boolean(task.completed)
-}));
-
+let tasks = [];
 let userId = null;
 let syncingTasks = false;
+let loginCheckId = 0;
+
+function getUserStorageKey() {
+    return "myTasks_" + userId;
+}
 
 // ======================================
 // 3. ELEMENTS
@@ -42,6 +39,7 @@ const authMessage = document.getElementById("authMessage");
 // ======================================
 
 async function signUp() {
+
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
 
@@ -58,6 +56,7 @@ async function signUp() {
     authMessage.textContent = "Creating your account...";
 
     try {
+
         const { data, error } = await supabaseClient.auth.signUp({
             email,
             password
@@ -74,6 +73,7 @@ async function signUp() {
         }
 
     } catch (error) {
+
         authMessage.textContent = error.message;
         console.error("Signup error:", error);
     }
@@ -84,6 +84,7 @@ async function signUp() {
 // ======================================
 
 async function signIn() {
+
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
 
@@ -95,6 +96,7 @@ async function signIn() {
     authMessage.textContent = "Logging in...";
 
     try {
+
         const { error } = await supabaseClient.auth.signInWithPassword({
             email,
             password
@@ -103,9 +105,11 @@ async function signIn() {
         if (error) throw error;
 
         authMessage.textContent = "Login successful!";
+
         await checkLogin();
 
     } catch (error) {
+
         authMessage.textContent = error.message;
         console.error("Login error:", error);
     }
@@ -116,6 +120,7 @@ async function signIn() {
 // ======================================
 
 async function signOut() {
+
     const { error } = await supabaseClient.auth.signOut();
 
     if (error) {
@@ -129,6 +134,8 @@ async function signOut() {
     authSection.hidden = false;
     trackerSection.hidden = true;
 
+    document.getElementById("taskList").innerHTML = "";
+
     authMessage.textContent = "Logged out successfully.";
 }
 
@@ -138,18 +145,25 @@ async function signOut() {
 
 async function checkLogin() {
 
+    const currentCheck = ++loginCheckId;
+
     const { data, error } = await supabaseClient.auth.getSession();
+
+    if (currentCheck !== loginCheckId) return;
 
     if (error) {
         console.error("Session error:", error);
         return;
     }
 
-    // IMPORTANT: Check session before accessing user
-
     if (data.session && data.session.user) {
 
-        userId = data.session.user.id;
+        const currentUserId = data.session.user.id;
+
+        userId = currentUserId;
+
+        // Clear previous account tasks immediately
+        tasks = [];
 
         authSection.hidden = true;
         trackerSection.hidden = false;
@@ -157,14 +171,23 @@ async function checkLogin() {
         document.getElementById("welcomeUser").textContent =
             "Welcome, " + data.session.user.email + " 💜";
 
+        document.getElementById("taskList").innerHTML = "";
+
         try {
+
             await syncTasksWithSupabase();
+
+            // Prevent an old account request from updating the new account
+            if (currentCheck !== loginCheckId ||
+                userId !== currentUserId) return;
 
             displayTasks();
             checkDueDateReminders();
 
         } catch (error) {
+
             console.error("Task loading error:", error);
+
             alert("Could not load tasks: " + error.message);
         }
 
@@ -175,6 +198,8 @@ async function checkLogin() {
 
         authSection.hidden = false;
         trackerSection.hidden = true;
+
+        document.getElementById("taskList").innerHTML = "";
     }
 }
 
@@ -183,7 +208,13 @@ async function checkLogin() {
 // ======================================
 
 function saveTasks() {
-    localStorage.setItem("myTasks", JSON.stringify(tasks));
+
+    if (!userId) return;
+
+    localStorage.setItem(
+        getUserStorageKey(),
+        JSON.stringify(tasks)
+    );
 }
 
 // ======================================
@@ -196,52 +227,20 @@ async function syncTasksWithSupabase() {
 
     syncingTasks = true;
 
+    const currentUserId = userId;
+
     try {
 
         const { data: remoteTasks, error } = await supabaseClient
             .from("tasks")
             .select("*")
-            .eq("user_id", userId);
+            .eq("user_id", currentUserId);
 
         if (error) throw error;
 
-        const remoteIds = new Set(
-            remoteTasks.map(task => task.task_id).filter(Boolean)
-        );
+        if (userId !== currentUserId) return;
 
-        // Migrate local tasks without duplicates
-
-        const tasksToInsert = tasks
-            .filter(task => !remoteIds.has(task.id))
-            .map(task => ({
-                task_id: task.id,
-                user_id: userId,
-                title: task.title,
-                category: task.category || "",
-                due_date: task.dueDate || null,
-                completed: Boolean(task.completed)
-            }));
-
-        if (tasksToInsert.length > 0) {
-
-            const { error: insertError } = await supabaseClient
-                .from("tasks")
-                .insert(tasksToInsert);
-
-            if (insertError) throw insertError;
-        }
-
-        // Fetch synchronized tasks
-
-        const { data: updatedTasks, error: loadError } =
-            await supabaseClient
-                .from("tasks")
-                .select("*")
-                .eq("user_id", userId);
-
-        if (loadError) throw loadError;
-
-        tasks = updatedTasks.map(task => ({
+        tasks = remoteTasks.map(task => ({
             id: task.task_id,
             title: task.title || "",
             category: task.category || "",
@@ -252,6 +251,7 @@ async function syncTasksWithSupabase() {
         saveTasks();
 
     } finally {
+
         syncingTasks = false;
     }
 }
@@ -264,6 +264,8 @@ async function saveTaskToSupabase(task) {
 
     if (!userId) return;
 
+    const currentUserId = userId;
+
     const { error } = await supabaseClient
         .from("tasks")
         .update({
@@ -273,7 +275,7 @@ async function saveTaskToSupabase(task) {
             completed: Boolean(task.completed)
         })
         .eq("task_id", task.id)
-        .eq("user_id", userId);
+        .eq("user_id", currentUserId);
 
     if (error) throw error;
 }
@@ -286,11 +288,13 @@ async function deleteTaskFromSupabase(taskId) {
 
     if (!userId) return;
 
+    const currentUserId = userId;
+
     const { error } = await supabaseClient
         .from("tasks")
         .delete()
         .eq("task_id", taskId)
-        .eq("user_id", userId);
+        .eq("user_id", currentUserId);
 
     if (error) throw error;
 }
@@ -330,6 +334,7 @@ function displayTasks() {
         const li = document.createElement("li");
 
         const checkbox = document.createElement("input");
+
         checkbox.type = "checkbox";
         checkbox.checked = task.completed;
 
@@ -343,6 +348,7 @@ function displayTasks() {
             displayTasks();
 
             try {
+
                 await saveTaskToSupabase(task);
 
             } catch (error) {
@@ -353,6 +359,7 @@ function displayTasks() {
                 displayTasks();
 
                 console.error("Update error:", error);
+
                 alert("Could not update task in Supabase.");
             }
         });
@@ -370,6 +377,7 @@ function displayTasks() {
         }
 
         const deleteBtn = document.createElement("button");
+
         deleteBtn.textContent = "Delete";
 
         deleteBtn.addEventListener("click", async () => {
@@ -382,6 +390,7 @@ function displayTasks() {
             displayTasks();
 
             try {
+
                 await deleteTaskFromSupabase(task.id);
 
             } catch (error) {
@@ -392,6 +401,7 @@ function displayTasks() {
                 displayTasks();
 
                 console.error("Delete error:", error);
+
                 alert("Could not delete task from Supabase.");
             }
         });
@@ -440,6 +450,8 @@ async function addTask() {
         return;
     }
 
+    const currentUserId = userId;
+
     const newTask = {
         id: crypto.randomUUID(),
         title: title,
@@ -463,7 +475,7 @@ async function addTask() {
             .from("tasks")
             .insert({
                 task_id: newTask.id,
-                user_id: userId,
+                user_id: currentUserId,
                 title: newTask.title,
                 category: newTask.category || "",
                 due_date: newTask.dueDate || null,
@@ -476,10 +488,13 @@ async function addTask() {
 
         console.error("Add task error:", error);
 
-        tasks = tasks.filter(task => task.id !== newTask.id);
+        if (userId === currentUserId) {
 
-        saveTasks();
-        displayTasks();
+            tasks = tasks.filter(task => task.id !== newTask.id);
+
+            saveTasks();
+            displayTasks();
+        }
 
         alert("Could not save task to Supabase: " + error.message);
     }
@@ -504,7 +519,9 @@ function updateStats() {
         : Math.round((completed / total) * 100);
 
     document.getElementById("totalTasks").textContent = total;
+
     document.getElementById("completedTasks").textContent = completed;
+
     document.getElementById("pendingTasks").textContent = pending;
 
     document.getElementById("progressText").textContent =
@@ -522,7 +539,7 @@ function checkDueDateReminders() {
 
     const today = new Date().toISOString().split("T")[0];
 
-    const dueTasks = tasks.filter(task =>
+    dueTasks = tasks.filter(task =>
         task.dueDate === today && !task.completed
     );
 
@@ -545,6 +562,11 @@ function checkDueDateReminders() {
 
 window.enablePushNotifications = async function() {
 
+    if (!userId) {
+        alert("Please log in first.");
+        return;
+    }
+
     if (!("serviceWorker" in navigator) ||
         !("PushManager" in window)) {
 
@@ -553,6 +575,8 @@ window.enablePushNotifications = async function() {
     }
 
     try {
+
+        const currentUserId = userId;
 
         const registration = await navigator.serviceWorker.register(
             "/student-task-tracker/service-worker.js"
@@ -601,8 +625,6 @@ window.enablePushNotifications = async function() {
 
         const subscriptionData = subscription.toJSON();
 
-        console.log("Subscription data:", subscriptionData);
-
         const response = await fetch(
             "https://student-task-tracker-server.onrender.com/subscribe",
             {
@@ -612,14 +634,12 @@ window.enablePushNotifications = async function() {
                 },
                 body: JSON.stringify({
                     subscription: subscriptionData,
-                    userId: userId
+                    userId: currentUserId
                 })
             }
         );
 
         const result = await response.json();
-
-        console.log("Server response:", response.status, result);
 
         if (!response.ok) {
             throw new Error(result.error || "Subscription failed");
@@ -648,6 +668,8 @@ window.sendTestNotification = async function() {
             return;
         }
 
+        const currentUserId = userId;
+
         const response = await fetch(
             "https://student-task-tracker-server.onrender.com/send-notification",
             {
@@ -656,7 +678,7 @@ window.sendTestNotification = async function() {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    userId: userId,
+                    userId: currentUserId,
                     title: "Student Task Tracker 💜",
                     body: "Your notification system is working!"
                 })
@@ -676,6 +698,7 @@ window.sendTestNotification = async function() {
     } catch (error) {
 
         console.error(error);
+
         alert("Notification error: " + error.message);
     }
 };
@@ -707,11 +730,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("searchInput")
         ?.addEventListener("input", displayTasks);
 
-    // Initial session check
-
     checkLogin();
-
-    // Listen for authentication changes
 
     supabaseClient.auth.onAuthStateChange((event) => {
 
@@ -729,3 +748,4 @@ document.addEventListener("DOMContentLoaded", () => {
 window.signUp = signUp;
 window.signIn = signIn;
 window.signOut = signOut;
+window.addTask = addTask;
