@@ -1,4 +1,4 @@
-```css
+
 * {
     margin: 0;
     padding: 0;
@@ -155,4 +155,48 @@ button:hover {
     box-shadow: 0 5px 12px rgba(105, 79, 150, 0.2);
 }
 
-.account-bar {
+.account-bar {/* ===== DASHBOARD ALIGNMENT FIX ===== */
+
+#trackerSection {
+    width: 100%;
+}
+
+.stats-container,
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 25px 0;
+}
+
+#taskList {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+}
+
+#taskList li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    background: #f5efff;
+    border-radius: 14px;
+}
+
+#taskList li span {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+#taskList li button {
+    flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+    .stats-container,
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
