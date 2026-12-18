@@ -1,16 +1,12 @@
 
-/* =========================================
+/* =====================================
    1. GLOBAL RESET
-========================================= */
+===================================== */
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-}
-
-[hidden] {
-    display: none !important;
 }
 
 body {
@@ -22,10 +18,9 @@ body {
     overflow-x: hidden;
 }
 
-
-/* =========================================
-   2. DREAMY BACKGROUND DECORATIONS
-========================================= */
+/* =====================================
+   2. BACKGROUND DECORATIONS
+===================================== */
 
 .decorations {
     position: fixed;
@@ -71,26 +66,24 @@ body {
     left: 40%;
 }
 
-
-/* =========================================
+/* =====================================
    3. MAIN DASHBOARD
-========================================= */
+===================================== */
 
 .dashboard {
     width: 100%;
     max-width: 1100px;
-    margin: auto;
+    margin: 0 auto;
     padding: 35px;
-    background: rgba(255, 255, 255, 0.82);
+    background: rgba(255, 255, 255, 0.85);
     border: 1px solid white;
     border-radius: 28px;
     box-shadow: 0 15px 40px rgba(105, 79, 150, 0.15);
 }
 
-
-/* =========================================
+/* =====================================
    4. HEADER
-========================================= */
+===================================== */
 
 .topbar {
     display: flex;
@@ -108,17 +101,15 @@ body {
 
 .brand p {
     color: #8d7aa9;
-    font-size: 16px;
 }
 
 .app-logo {
     font-size: 45px;
 }
 
-
-/* =========================================
+/* =====================================
    5. LOGIN AND SIGNUP
-========================================= */
+===================================== */
 
 .auth-card {
     max-width: 430px;
@@ -155,10 +146,9 @@ body {
     flex: 1;
 }
 
-
-/* =========================================
-   6. INPUTS AND SELECT BOXES
-========================================= */
+/* =====================================
+   6. INPUTS
+===================================== */
 
 input,
 select {
@@ -169,7 +159,6 @@ select {
     color: #493b68;
     font-size: 14px;
     outline: none;
-    max-width: 100%;
 }
 
 input:focus,
@@ -178,10 +167,9 @@ select:focus {
     box-shadow: 0 0 0 3px rgba(155, 121, 207, 0.12);
 }
 
-
-/* =========================================
+/* =====================================
    7. BUTTONS
-========================================= */
+===================================== */
 
 button {
     padding: 12px 18px;
@@ -199,10 +187,9 @@ button:hover {
     box-shadow: 0 5px 12px rgba(105, 79, 150, 0.2);
 }
 
-
-/* =========================================
+/* =====================================
    8. ACCOUNT BAR
-========================================= */
+===================================== */
 
 .account-bar {
     display: flex;
@@ -212,25 +199,20 @@ button:hover {
     margin-bottom: 25px;
 }
 
-.account-bar p {
-    font-size: 16px;
-}
-
-
-/* =========================================
-   9. THREE CREATIVE STATISTIC CARDS
-========================================= */
+/* =====================================
+   9. STATISTIC CARDS
+===================================== */
 
 .stats {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 22px;
     width: 100%;
     margin: 30px 0;
     align-items: stretch;
 }
 
-.stats .stat-card {
+.stat-card {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -239,82 +221,66 @@ button:hover {
     min-height: 190px;
     padding: 25px 12px;
     border-radius: 22px;
-    box-sizing: border-box;
     text-align: center;
-    border: 1px solid rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255,255,255,0.9);
     box-shadow:
-        0 10px 22px rgba(100, 65, 150, 0.15),
-        inset 0 2px 6px rgba(255, 255, 255, 0.8);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+        0 10px 22px rgba(100,65,150,0.15),
+        inset 0 2px 6px rgba(255,255,255,0.8);
+    transition: 0.3s ease;
 }
 
-.stats .stat-card:hover {
+.stat-card:hover {
     transform: translateY(-7px);
-    box-shadow: 0 16px 28px rgba(100, 65, 150, 0.22);
+    box-shadow: 0 16px 28px rgba(100,65,150,0.22);
 }
 
-/* Total */
-
-.stats .total-card {
+.total-card {
     background: linear-gradient(145deg, #f0e5ff, #d9c4ff);
 }
 
-/* Completed */
-
-.stats .completed-card {
+.completed-card {
     background: linear-gradient(145deg, #e2f9ed, #c5efd9);
 }
 
-/* Pending */
-
-.stats .pending-card {
+.pending-card {
     background: linear-gradient(145deg, #fff1df, #ffdfc5);
 }
 
-/* Icons */
-
-.stats .stat-icon {
+.stat-icon {
     font-size: 35px;
     margin-bottom: 10px;
 }
 
-/* Numbers */
-
-.stats .stat-card h3 {
+.stat-card h3 {
     font-size: 38px;
     font-weight: bold;
     color: #60417f;
     margin: 5px 0;
 }
 
-/* Titles */
-
-.stats .stat-card p {
+.stat-card p {
     font-size: 17px;
     font-weight: bold;
     color: #51416b;
     margin: 8px 0;
 }
 
-/* Descriptions */
-
-.stats .stat-card span {
+.stat-card span {
     font-size: 12px;
     color: #79668f;
     margin-top: 5px;
 }
 
-
-/* =========================================
+/* =====================================
    10. DAILY PROGRESS
-========================================= */
+===================================== */
 
 .progress-section {
     margin: 30px 0;
     padding: 22px;
     background: linear-gradient(135deg, #f8f1ff, #eee5ff);
     border-radius: 20px;
-    box-shadow: 0 6px 18px rgba(100, 65, 150, 0.08);
+    box-shadow: 0 6px 18px rgba(100,65,150,0.08);
 }
 
 .progress-section h2 {
@@ -342,10 +308,9 @@ button:hover {
     transition: width 0.5s ease;
 }
 
-
-/* =========================================
-   11. ADD TASK SECTION
-========================================= */
+/* =====================================
+   11. ADD TASK
+===================================== */
 
 #trackerSection h2 {
     color: #604c7d;
@@ -368,20 +333,14 @@ button:hover {
     width: 250px;
 }
 
-
-/* =========================================
-   12. TASK FILTERS
-========================================= */
-
 #taskFilter {
     width: 145px;
     margin-top: 10px;
 }
 
-
-/* =========================================
-   13. TASK LIST
-========================================= */
+/* =====================================
+   12. TASK LIST
+===================================== */
 
 #taskList {
     list-style: none;
@@ -398,7 +357,7 @@ button:hover {
     background: linear-gradient(135deg, #f5efff, #eee7ff);
     border: 1px solid #e6dafa;
     border-radius: 15px;
-    box-shadow: 0 4px 10px rgba(100, 65, 150, 0.07);
+    box-shadow: 0 4px 10px rgba(100,65,150,0.07);
 }
 
 #taskList li input[type="checkbox"] {
@@ -422,16 +381,9 @@ button:hover {
     opacity: 0.6;
 }
 
-.empty-message {
-    text-align: center;
-    padding: 20px;
-    color: #8d7aa9;
-}
-
-
-/* =========================================
-   14. FOOTER
-========================================= */
+/* =====================================
+   13. FOOTER
+===================================== */
 
 footer {
     text-align: center;
@@ -439,10 +391,9 @@ footer {
     color: #8d7aa9;
 }
 
-
-/* =========================================
-   15. RESPONSIVE DESIGN
-========================================= */
+/* =====================================
+   14. MOBILE RESPONSIVE
+===================================== */
 
 @media (max-width: 700px) {
 
@@ -463,11 +414,11 @@ footer {
     }
 
     .stats {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: 1fr;
         gap: 15px;
     }
 
-    .stats .stat-card {
+    .stat-card {
         min-height: 155px;
     }
 
@@ -485,43 +436,4 @@ footer {
     #taskList li {
         flex-wrap: wrap;
     }
-}/* FORCE STAT CARDS INTO THREE COLUMNS */
-
-.dashboard {
-    max-width: 1100px !important;
-    margin: 0 auto !important;
-    padding: 35px !important;
-    background: rgba(255, 255, 255, 0.85) !important;
-    border-radius: 28px !important;
-}
-
-.stats {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 20px !important;
-    width: 100% !important;
-    margin: 30px 0 !important;
-}
-
-.stats .stat-card {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    min-height: 180px !important;
-    padding: 25px !important;
-    border-radius: 22px !important;
-    text-align: center !important;
-}
-
-.stats .total-card {
-    background: linear-gradient(135deg, #eee3ff, #d9c5ff) !important;
-}
-
-.stats .completed-card {
-    background: linear-gradient(135deg, #e2f8ec, #c7efd9) !important;
-}
-
-.stats .pending-card {
-    background: linear-gradient(135deg, #fff0df, #ffdfc5) !important;
 }
