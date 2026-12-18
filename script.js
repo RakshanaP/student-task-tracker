@@ -13,7 +13,6 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_PUBLISHABLE_KEY
 );
 
-
 // ======================================
 // 2. TASK DATA
 // ======================================
@@ -22,12 +21,13 @@ let tasks = JSON.parse(localStorage.getItem("myTasks")) || [];
 
 tasks = tasks.map(task => ({
     ...task,
+    id: task.id || crypto.randomUUID(),
     title: String(task.title || ""),
     completed: Boolean(task.completed)
 }));
 
 let userId = null;
-
+let syncingTasks = false;
 
 // ======================================
 // 3. ELEMENTS
@@ -36,7 +36,6 @@ let userId = null;
 const authSection = document.getElementById("authSection");
 const trackerSection = document.getElementById("trackerSection");
 const authMessage = document.getElementById("authMessage");
-
 
 // ======================================
 // 4. SIGN UP
@@ -80,7 +79,6 @@ async function signUp() {
     }
 }
 
-
 // ======================================
 // 5. LOGIN
 // ======================================
@@ -113,7 +111,6 @@ async function signIn() {
     }
 }
 
-
 // ======================================
 // 6. LOGOUT
 // ======================================
@@ -126,11 +123,13 @@ async function signOut() {
         return;
     }
 
+    userId = null;
+    tasks = [];
+
     authSection.hidden = false;
     trackerSection.hidden = true;
     authMessage.textContent = "Logged out successfully.";
 }
-
 
 // ======================================
 // 7. CHECK LOGIN
@@ -143,38 +142,156 @@ async function checkLogin() {
         console.error(error);
         return;
     }
-userId = data.session.user.id;
+
     if (data.session) {
+        userId = data.session.user.id;
+
         authSection.hidden = true;
         trackerSection.hidden = false;
 
         document.getElementById("welcomeUser").textContent =
             "Welcome, " + data.session.user.email + " 💜";
 
-        displayTasks();
-        checkDueDateReminders();
+        try {
+            await syncTasksWithSupabase();
+            displayTasks();
+            checkDueDateReminders();
+        } catch (error) {
+            console.error("Task loading error:", error);
+            alert("Could not load tasks: " + error.message);
+        }
 
     } else {
+        userId = null;
         authSection.hidden = false;
         trackerSection.hidden = true;
     }
 }
 
-
 // ======================================
-// 8. SAVE TASKS
+// 8. SAVE TASKS LOCALLY
 // ======================================
 
 function saveTasks() {
     localStorage.setItem("myTasks", JSON.stringify(tasks));
 }
 
+// ======================================
+// 9. SUPABASE TASK SYNC
+// ======================================
+
+async function syncTasksWithSupabase() {
+
+    if (!userId || syncingTasks) return;
+
+    syncingTasks = true;
+
+    try {
+        // Get existing tasks from Supabase
+
+        const { data: remoteTasks, error } = await supabaseClient
+            .from("tasks")
+            .select("*")
+            .eq("user_id", userId);
+
+        if (error) throw error;
+
+        const remoteIds = new Set(
+            remoteTasks.map(task => task.task_id).filter(Boolean)
+        );
+
+        // Migrate existing local tasks without duplicates
+
+        const tasksToInsert = tasks
+            .filter(task => !remoteIds.has(task.id))
+            .map(task => ({
+                task_id: task.id,
+                user_id: userId,
+                title: task.title,
+                category: task.category || "",
+                due_date: task.dueDate || null,
+                completed: Boolean(task.completed)
+            }));
+
+        if (tasksToInsert.length > 0) {
+
+            const { error: insertError } = await supabaseClient
+                .from("tasks")
+                .insert(tasksToInsert);
+
+            if (insertError) throw insertError;
+        }
+
+        // Load all tasks again after migration
+
+        const { data: updatedTasks, error: loadError } =
+            await supabaseClient
+                .from("tasks")
+                .select("*")
+                .eq("user_id", userId);
+
+        if (loadError) throw loadError;
+
+        tasks = updatedTasks.map(task => ({
+            id: task.task_id,
+            title: task.title || "",
+            category: task.category || "",
+            dueDate: task.due_date || "",
+            completed: Boolean(task.completed)
+        }));
+
+        saveTasks();
+
+    } finally {
+        syncingTasks = false;
+    }
+}
 
 // ======================================
-// 9. DISPLAY TASKS
+// 10. SAVE TASK TO SUPABASE
+// ======================================
+
+async function saveTaskToSupabase(task) {
+
+    if (!userId) return;
+
+    const { error } = await supabaseClient
+        .from("tasks")
+        .update({
+            title: task.title,
+            category: task.category || "",
+            due_date: task.dueDate || null,
+            completed: Boolean(task.completed)
+        })
+        .eq("task_id", task.id)
+        .eq("user_id", userId);
+
+    if (error) throw error;
+}
+
+// ======================================
+// 11. DELETE TASK FROM SUPABASE
+// ======================================
+
+async function deleteTaskFromSupabase(taskId) {
+
+    if (!userId) return;
+
+    const { error } = await supabaseClient
+        .from("tasks")
+        .delete()
+        .eq("task_id", taskId)
+        .eq("user_id", userId);
+
+    if (error) throw error;
+}
+
+// ======================================
+// 12. DISPLAY TASKS
 // ======================================
 
 function displayTasks() {
+
     const taskList = document.getElementById("taskList");
 
     if (!taskList) return;
@@ -187,6 +304,7 @@ function displayTasks() {
     taskList.innerHTML = "";
 
     const filteredTasks = tasks.filter(task => {
+
         const matchesSearch =
             String(task.title || "").toLowerCase().includes(searchText);
 
@@ -199,23 +317,32 @@ function displayTasks() {
     });
 
     filteredTasks.forEach(task => {
+
         const li = document.createElement("li");
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.checked = task.completed;
 
-        checkbox.addEventListener("change", () => {
+        checkbox.addEventListener("change", async () => {
+
             task.completed = checkbox.checked;
+
             saveTasks();
             displayTasks();
+
+            try {
+                await saveTaskToSupabase(task);
+            } catch (error) {
+                console.error("Update error:", error);
+                alert("Could not update task in Supabase.");
+            }
         });
 
         const span = document.createElement("span");
 
         span.textContent =
-            task.title ||
-            "Untitled task";
+            task.title || "Untitled task";
 
         span.textContent +=
             (task.category ? " [" + task.category + "]" : "") +
@@ -228,10 +355,25 @@ function displayTasks() {
         const deleteBtn = document.createElement("button");
         deleteBtn.textContent = "Delete";
 
-        deleteBtn.addEventListener("click", () => {
+        deleteBtn.addEventListener("click", async () => {
+
+            const previousTasks = [...tasks];
+
             tasks = tasks.filter(t => t.id !== task.id);
+
             saveTasks();
             displayTasks();
+
+            try {
+                await deleteTaskFromSupabase(task.id);
+            } catch (error) {
+                tasks = previousTasks;
+                saveTasks();
+                displayTasks();
+
+                console.error("Delete error:", error);
+                alert("Could not delete task from Supabase.");
+            }
         });
 
         li.appendChild(checkbox);
@@ -242,22 +384,26 @@ function displayTasks() {
     });
 
     if (filteredTasks.length === 0) {
+
         const message = document.createElement("p");
+
         message.textContent =
             "✨ No tasks found! Add a new task to get started.";
+
         message.classList.add("empty-message");
+
         taskList.appendChild(message);
     }
 
     updateStats();
 }
 
-
 // ======================================
-// 10. ADD TASK
+// 13. ADD TASK
 // ======================================
 
-function addTask() {
+async function addTask() {
+
     const input = document.getElementById("taskInput");
     const category = document.getElementById("taskCategory");
     const date = document.getElementById("taskDate");
@@ -269,28 +415,63 @@ function addTask() {
         return;
     }
 
-    tasks.push({
+    if (!userId) {
+        alert("Please log in first.");
+        return;
+    }
+
+    const newTask = {
         id: crypto.randomUUID(),
         title: title,
         category: category.value,
         dueDate: date.value,
         completed: false
-    });
+    };
 
+    // Save locally first
+
+    tasks.push(newTask);
     saveTasks();
 
     input.value = "";
     date.value = "";
 
     displayTasks();
+
+    try {
+
+        const { error } = await supabaseClient
+            .from("tasks")
+            .insert({
+                task_id: newTask.id,
+                user_id: userId,
+                title: newTask.title,
+                category: newTask.category || "",
+                due_date: newTask.dueDate || null,
+                completed: false
+            });
+
+        if (error) throw error;
+
+    } catch (error) {
+
+        console.error("Add task error:", error);
+
+        tasks = tasks.filter(task => task.id !== newTask.id);
+
+        saveTasks();
+        displayTasks();
+
+        alert("Could not save task to Supabase: " + error.message);
+    }
 }
 
-
 // ======================================
-// 11. STATISTICS AND PROGRESS
+// 14. STATISTICS AND PROGRESS
 // ======================================
 
 function updateStats() {
+
     const total = tasks.length;
 
     const completed = tasks.filter(
@@ -314,12 +495,12 @@ function updateStats() {
         percentage + "%";
 }
 
-
 // ======================================
-// 12. DUE DATE REMINDERS
+// 15. DUE DATE REMINDERS
 // ======================================
 
 function checkDueDateReminders() {
+
     const today = new Date().toISOString().split("T")[0];
 
     const dueTasks = tasks.filter(task =>
@@ -327,18 +508,20 @@ function checkDueDateReminders() {
     );
 
     dueTasks.forEach(task => {
+
         const reminderKey = "reminded_" + task.id;
 
         if (!localStorage.getItem(reminderKey)) {
+
             alert("📚 Reminder: " + task.title + " is due today!");
+
             localStorage.setItem(reminderKey, "yes");
         }
     });
 }
 
-
 // ======================================
-// 13. PUSH NOTIFICATIONS
+// 16. PUSH NOTIFICATIONS
 // ======================================
 
 window.enablePushNotifications = async function() {
@@ -351,6 +534,7 @@ window.enablePushNotifications = async function() {
     }
 
     try {
+
         const registration = await navigator.serviceWorker.register(
             "/student-task-tracker/service-worker.js"
         );
@@ -365,9 +549,10 @@ window.enablePushNotifications = async function() {
         }
 
         const VAPID_PUBLIC_KEY =
-           "BMcIYb2z449tlXnLUne9AtLw7o8DVQ7EoYYR8XRM2laPGgHDyx_8jT4X13LvLq-CMGMs-MEeP_MfdAAA8kuOfOE";
+            "BMcIYb2z449tlXnLUne9AtLw7o8DVQ7EoYYR8XRM2laPGgHDyx_8jT4X13LvLq-CMGMs-MEeP_MfdAAA8kuOfOE";
 
         function urlBase64ToUint8Array(base64String) {
+
             const padding = "=".repeat(
                 (4 - base64String.length % 4) % 4
             );
@@ -386,6 +571,7 @@ window.enablePushNotifications = async function() {
         let subscription = await registration.pushManager.getSubscription();
 
         if (!subscription) {
+
             subscription = await registration.pushManager.subscribe({
                 userVisibleOnly: true,
                 applicationServerKey: urlBase64ToUint8Array(
@@ -423,6 +609,7 @@ window.enablePushNotifications = async function() {
         alert("Device subscribed successfully! 💜");
 
     } catch (error) {
+
         console.error("Notification error:", error);
 
         alert(
@@ -431,13 +618,19 @@ window.enablePushNotifications = async function() {
     }
 };
 
-
 // ======================================
-// 14. SEND TEST NOTIFICATION
+// 17. SEND TEST NOTIFICATION
 // ======================================
 
 window.sendTestNotification = async function() {
+
     try {
+
+        if (!userId) {
+            alert("Please log in first.");
+            return;
+        }
+
         const response = await fetch(
             "https://student-task-tracker-server.onrender.com/send-notification",
             {
@@ -460,17 +653,18 @@ window.sendTestNotification = async function() {
         }
 
         console.log("Notification result:", result);
+
         alert("Test notification sent!");
 
     } catch (error) {
+
         console.error(error);
         alert("Notification error: " + error.message);
     }
 };
 
-
 // ======================================
-// 15. BUTTON EVENTS
+// 18. BUTTON EVENTS
 // ======================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -498,11 +692,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     checkLogin();
 
-    supabaseClient.auth.onAuthStateChange(() => {
-        checkLogin();
-    });
+    supabaseClient.auth.onAuthStateChange((event) => {
 
+        if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+            checkLogin();
+        }
+    });
 });
+
+// ======================================
+// 19. GLOBAL FUNCTIONS
+// ======================================
 
 window.signUp = signUp;
 window.signIn = signIn;
