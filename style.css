@@ -200,3 +200,68 @@ button:hover {
         grid-template-columns: 1fr;
     }
 }
+/* CREATIVE 3D STAT CARDS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    margin: 30px 0;
+}
+
+.stat-card {
+    padding: 25px 18px;
+    border-radius: 22px;
+    text-align: center;
+    box-shadow: 0 8px 18px rgba(100, 65, 150, 0.12),
+                inset 0 2px 5px rgba(255,255,255,0.8);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid rgba(255,255,255,0.8);
+}
+
+.stat-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 14px 25px rgba(100, 65, 150, 0.2);
+}
+
+.total-card {
+    background: linear-gradient(135deg, #eee3ff, #d9c5ff);
+}
+
+.completed-card {
+    background: linear-gradient(135deg, #e2f8ec, #c7efd9);
+}
+
+.pending-card {
+    background: linear-gradient(135deg, #fff0df, #ffdfc5);
+}
+
+.stat-icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.stat-card h3 {
+    font-size: 36px;
+    margin: 5px 0;
+    color: #60417f;
+}
+
+.stat-card p {
+    font-size: 17px;
+    font-weight: bold;
+    margin: 8px 0;
+    color: #51416b;
+}
+
+.stat-card span {
+    font-size: 12px;
+    color: #79668f;
+}
+
+@media (max-width: 600px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
+
