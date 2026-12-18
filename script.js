@@ -1,7 +1,7 @@
 
-// ======================================
-// 1. SUPABASE CONNECTION
-// ======================================
+ // ======================================
+ // 1. SUPABASE CONNECTION
+ // ======================================
 
 const SUPABASE_URL = "https://votkchpyidlegdlxjjim.supabase.co";
 
@@ -128,6 +128,7 @@ async function signOut() {
 
     authSection.hidden = false;
     trackerSection.hidden = true;
+
     authMessage.textContent = "Logged out successfully.";
 }
 
@@ -136,14 +137,18 @@ async function signOut() {
 // ======================================
 
 async function checkLogin() {
+
     const { data, error } = await supabaseClient.auth.getSession();
 
     if (error) {
-        console.error(error);
+        console.error("Session error:", error);
         return;
     }
 
-    if (data.session) {
+    // IMPORTANT: Check session before accessing user
+
+    if (data.session && data.session.user) {
+
         userId = data.session.user.id;
 
         authSection.hidden = true;
@@ -154,15 +159,20 @@ async function checkLogin() {
 
         try {
             await syncTasksWithSupabase();
+
             displayTasks();
             checkDueDateReminders();
+
         } catch (error) {
             console.error("Task loading error:", error);
             alert("Could not load tasks: " + error.message);
         }
 
     } else {
+
         userId = null;
+        tasks = [];
+
         authSection.hidden = false;
         trackerSection.hidden = true;
     }
@@ -187,7 +197,6 @@ async function syncTasksWithSupabase() {
     syncingTasks = true;
 
     try {
-        // Get existing tasks from Supabase
 
         const { data: remoteTasks, error } = await supabaseClient
             .from("tasks")
@@ -200,7 +209,7 @@ async function syncTasksWithSupabase() {
             remoteTasks.map(task => task.task_id).filter(Boolean)
         );
 
-        // Migrate existing local tasks without duplicates
+        // Migrate local tasks without duplicates
 
         const tasksToInsert = tasks
             .filter(task => !remoteIds.has(task.id))
@@ -222,7 +231,7 @@ async function syncTasksWithSupabase() {
             if (insertError) throw insertError;
         }
 
-        // Load all tasks again after migration
+        // Fetch synchronized tasks
 
         const { data: updatedTasks, error: loadError } =
             await supabaseClient
@@ -248,7 +257,7 @@ async function syncTasksWithSupabase() {
 }
 
 // ======================================
-// 10. SAVE TASK TO SUPABASE
+// 10. UPDATE TASK IN SUPABASE
 // ======================================
 
 async function saveTaskToSupabase(task) {
@@ -326,6 +335,8 @@ function displayTasks() {
 
         checkbox.addEventListener("change", async () => {
 
+            const previousValue = task.completed;
+
             task.completed = checkbox.checked;
 
             saveTasks();
@@ -333,7 +344,14 @@ function displayTasks() {
 
             try {
                 await saveTaskToSupabase(task);
+
             } catch (error) {
+
+                task.completed = previousValue;
+
+                saveTasks();
+                displayTasks();
+
                 console.error("Update error:", error);
                 alert("Could not update task in Supabase.");
             }
@@ -341,8 +359,7 @@ function displayTasks() {
 
         const span = document.createElement("span");
 
-        span.textContent =
-            task.title || "Untitled task";
+        span.textContent = task.title || "Untitled task";
 
         span.textContent +=
             (task.category ? " [" + task.category + "]" : "") +
@@ -366,8 +383,11 @@ function displayTasks() {
 
             try {
                 await deleteTaskFromSupabase(task.id);
+
             } catch (error) {
+
                 tasks = previousTasks;
+
                 saveTasks();
                 displayTasks();
 
@@ -428,9 +448,8 @@ async function addTask() {
         completed: false
     };
 
-    // Save locally first
-
     tasks.push(newTask);
+
     saveTasks();
 
     input.value = "";
@@ -612,9 +631,7 @@ window.enablePushNotifications = async function() {
 
         console.error("Notification error:", error);
 
-        alert(
-            "Could not enable notifications: " + error.message
-        );
+        alert("Could not enable notifications: " + error.message);
     }
 };
 
@@ -690,7 +707,11 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("searchInput")
         ?.addEventListener("input", displayTasks);
 
+    // Initial session check
+
     checkLogin();
+
+    // Listen for authentication changes
 
     supabaseClient.auth.onAuthStateChange((event) => {
 
@@ -698,6 +719,7 @@ document.addEventListener("DOMContentLoaded", () => {
             checkLogin();
         }
     });
+
 });
 
 // ======================================
